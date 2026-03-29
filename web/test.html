@@ -1,0 +1,48 @@
+<?php
+echo "PHP работает!<br>";
+
+// Проверяем версию PHP
+echo "Версия PHP: " . phpversion() . "<br>";
+
+// Проверяем пути
+echo "Текущая директория: " . __DIR__ . "<br>";
+
+// Проверяем наличие важных папок
+$paths = [
+    '../vendor/autoload.php',
+    '../vendor/yiisoft/yii2/Yii.php',
+    '../config/web.php',
+    '../config/db.php',
+    './index.php',
+    '../runtime/',
+];
+
+foreach ($paths as $path) {
+    $fullPath = __DIR__ . '/' . $path;
+    if (file_exists($fullPath)) {
+        echo "✅ $path - НАЙДЕН<br>";
+    } else {
+        echo "❌ $path - НЕ НАЙДЕН!<br>";
+    }
+}
+
+// Проверяем права на runtime
+$runtimePath = __DIR__ . '/../runtime';
+if (is_writable($runtimePath)) {
+    echo "✅ runtime доступен для записи<br>";
+} else {
+    echo "❌ runtime НЕ доступен для записи!<br>";
+    echo "   Установите права 777 на папку runtime<br>";
+}
+
+// Проверяем конфиг БД
+if (file_exists(__DIR__ . '/../config/db.php')) {
+    $db = require __DIR__ . '/../config/db.php';
+    echo "<br>📁 Файл db.php найден:<br>";
+    echo "Класс: " . ($db['class'] ?? 'не указан') . "<br>";
+    echo "DSN: " . ($db['dsn'] ?? 'не указан') . "<br>";
+    echo "Пользователь: " . ($db['username'] ?? 'не указан') . "<br>";
+    echo "Пароль: " . (isset($db['password']) ? 'указан' : 'НЕ УКАЗАН!') . "<br>";
+} else {
+    echo "❌ Файл config/db.php НЕ НАЙДЕН!<br>";
+}
