@@ -3558,6 +3558,9 @@ input::placeholder {
         justify-content: center;
         margin: 0 auto;
     }
+   .slider-nav {
+        display: none;
+    }
     .footer-container,
     .products-grid {
         grid-template-columns: 1fr;
@@ -4261,6 +4264,7 @@ input::placeholder {
     .order-form-section,
     .order-summary-section {
         padding: 25px;
+
         
     }
 }
@@ -4897,6 +4901,15 @@ input::placeholder {
     .login-form-container input,
     .signup-form-container input {
         padding: 10px 12px;
+    }
+    .order-items-wrapper {
+        margin-bottom: 12px;
+        border-radius: 6px;
+    }
+    
+    .order-items-wrapper .items-table,
+    .order-items-wrapper .order-table {
+        min-width: 400px; /* Еще меньше для мобильных */
     }
 }
 /* Показываем кнопку только на экранах меньше 992px */

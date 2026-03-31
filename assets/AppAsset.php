@@ -24,7 +24,8 @@ class AppAsset extends AssetBundle
         'css/site.css',
     ];
     public $js = [
-    ];
+'https://code.jquery.com/jquery-3.6.0.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.7/jquery.inputmask.min.js',    ];
     public $depends = [
         'yii\web\YiiAsset',
         'yii\bootstrap5\BootstrapAsset'

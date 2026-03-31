@@ -9,7 +9,7 @@ use yii\widgets\ActiveForm;
 $this->title = 'Регистрация';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.8/jquery.inputmask.min.js"></script>
 <!-- Подключаем стили -->
 <link rel="stylesheet" href="<?= Yii::getAlias('@web/css/style.css') ?>">
 
@@ -30,8 +30,23 @@ $this->params['breadcrumbs'][] = $this->title;
             </div>
         </div>
 
-        <?= $form->field($model, 'phone')->textInput(['placeholder' => '+7 (999) 123-45-67']) ?>
+        <?= $form->field($model, 'phone')->textInput(['placeholder' => '+7 (999) 123-45-67', 'id' => 'phone-input']) ?>
+      <?php
+// Подключаем Inputmask из CDN
+$this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/inputmask/5.0.8/inputmask.min.js');
+$this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/inputmask/5.0.8/bindings/inputmask.binding.min.js');
 
+$this->registerJs(<<<JS
+    document.addEventListener('DOMContentLoaded', function() {
+        Inputmask({
+            mask: '+7 (999) 999-99-99',
+            placeholder: '_',
+            clearMaskOnLostFocus: false
+        }).mask('#phone-input');
+    });
+JS
+);
+?>
         <?= $form->field($model, 'email')->textInput(['placeholder' => 'ivan@mail.ru']) ?>
 
         <div class="two-columns">
