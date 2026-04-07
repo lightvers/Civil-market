@@ -110,7 +110,97 @@ $csrfToken = Yii::$app->request->csrfToken;
         </div>
     </div>
 </div>
+<style>
+   /* ========== АДАПТИВ ТОЛЬКО ДЛЯ ТЕЛЕФОНОВ (до 768px) ========== */
 
+@media (max-width: 768px) {
+    
+    /* Скрываем заголовки таблицы */
+    .cart-table thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+    
+    /* Оформляем каждую строку как карточку */
+    .cart-table tbody tr {
+        border: 1px solid #36a8e3;
+        margin-bottom: 20px;
+        background: #001530;
+    }
+    
+    /* Ячейки в столбик */
+    .cart-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        border-bottom: 1px solid #295d7c;
+        text-align: right;
+    }
+    
+    .cart-table tbody td:last-child {
+        border-bottom: none;
+    }
+    
+    /* Добавляем подписи к ячейкам */
+    .cart-table tbody td:first-child:before { content: "Товар: "; font-weight: bold; color: #36A8E3; }
+    .cart-table tbody td:nth-child(2):before { content: "Цена: "; font-weight: bold; color: #36A8E3; }
+    .cart-table tbody td:nth-child(3):before { content: "Количество: "; font-weight: bold; color: #36A8E3; }
+    .cart-table tbody td:nth-child(4):before { content: "Итого: "; font-weight: bold; color: #36A8E3; }
+    .cart-table tbody td:nth-child(5):before { content: "Действия: "; font-weight: bold; color: #36A8E3; }
+    
+    /* Стиль для псевдо-заголовков */
+    .cart-table tbody td:before {
+        flex: 1;
+        text-align: left;
+    }
+    
+    /* Стиль для итоговой строки */
+    .cart-table tfoot tr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #001530;
+        border: 1px solid #36a8e3;
+        padding: 15px;
+        margin-top: 10px;
+    }
+    
+    .cart-table tfoot td {
+        padding: 0;
+        border-bottom: none;
+        background: transparent;
+    }
+    
+    /* Кнопки действий */
+    .cart-actions {
+        flex-direction: column;
+    }
+    
+    .cart-actions .admin-btn {
+        width: 100%;
+        text-align: center;
+        margin: 5px 0;
+    }
+    
+    /* Поле количества */
+    .cart-quantity-input {
+        width: 60px;
+    }
+    
+    /* Отступы для пустой корзины */
+    .cart-empty,
+    .cart-guest {
+        padding: 30px 20px;
+    }
+    
+    /* Контейнер корзины */
+    .cart-container {
+        padding: 15px;
+    }
+}
+</style>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const csrfParam = '<?= $csrfParam ?>';

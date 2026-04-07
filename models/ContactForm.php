@@ -33,37 +33,42 @@ class ContactForm extends Model
     }
 
     public function contact($email)
-    {
-        if ($this->validate()) {
-            $message = new ContactMessage();
-            $message->user_id = Yii::$app->user->isGuest ? null : Yii::$app->user->id;
-            $message->name = $this->name;
-            $message->email = $this->email;
-            $message->subject = $this->subject;
-            $message->body = $this->body;
-            $message->status = ContactMessage::STATUS_NEW;
-            
-            if (!$message->save()) {
-                Yii::error('Ошибка сохранения сообщения: ' . print_r($message->errors, true));
-                return false;
-            }
-            
-            try {
-                Yii::$app->mailer->compose()
-                    ->setTo($email)
-                    ->setFrom([Yii::$app->params['senderEmail'] => Yii::$app->params['senderName']])
-                    ->setReplyTo([$this->email => $this->name])
-                    ->setSubject($this->subject)
-                    ->setTextBody($this->body)
-                    ->send();
-            } catch (\Exception $e) {
-                Yii::error('Ошибка отправки email: ' . $e->getMessage());
-            }
-
-            return true;
+{
+    if ($this->validate()) {
+        $message = new ContactMessage();
+        $message->user_id = Yii::$app->user->isGuest ? null : Yii::$app->user->id;
+        $message->name = $this->name;
+        $message->email = $this->email;
+        $message->subject = $this->subject;
+        
+        // Удаляем эмодзи перед сохранением
+        $message->body = preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $this->body);
+        
+        $message->status = ContactMessage::STATUS_NEW;
+        
+        if (!$message->save()) {
+            Yii::error('Ошибка сохранения сообщения: ' . print_r($message->errors, true));
+            return false;
         }
-        return false;
+        
+        Yii::$app->session->setFlash('contactFormSubmitted', true);
+        
+        try {
+            Yii::$app->mailer->compose()
+                ->setTo($email)
+                ->setFrom([Yii::$app->params['senderEmail'] => Yii::$app->params['senderName']])
+                ->setReplyTo([$this->email => $this->name])
+                ->setSubject($this->subject)
+                ->setTextBody($this->body)
+                ->send();
+        } catch (\Exception $e) {
+            Yii::error('Ошибка отправки email: ' . $e->getMessage());
+        }
+
+        return true;
     }
+    return false;
+}
     
     public function fillUserData()
     {

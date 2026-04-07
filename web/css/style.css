@@ -3514,6 +3514,9 @@ input::placeholder {
     }
 }
 @media (max-width: 768px) {
+    .service-card__icon {
+        display: none;
+    }
     .header {
         padding: 10px 15px;
     }
@@ -4177,6 +4180,15 @@ input::placeholder {
     font-weight: 600;
     color: #fff;
 }
+.order-items-table th:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+
+.order-items-table th:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
 
 .order-items-table td {
     padding: 12px;
@@ -4651,21 +4663,24 @@ input::placeholder {
     box-shadow: 0 4px 15px #006fa7;
 }
 
+/* Кнопка очистки - правильное позиционирование */
 .catalog-search-clear {
     position: absolute;
-    right: 35px;
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
     background: none;
     border: none;
     color: #888;
     cursor: pointer;
-    font-size: 16px;
-    padding: 0;
+    font-size: 18px;
+    padding: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 10;
 }
+
 
 .catalog-search-clear:hover {
     color: #ffc107;
@@ -4800,6 +4815,8 @@ input::placeholder {
     color: #36A8E3;
     font-weight: bold;
 }
+
+
 
 @media (max-width: 768px) {
     .catalog-search-input {
@@ -5125,5 +5142,1110 @@ input::placeholder {
     }
     .pagination-button.prev-next {
         width: 48%;
+    }
+}
+
+/* ========== ФИКС ДЛЯ ФОРМЫ ЗАКАЗА НА ТЕЛЕФОНАХ ========== */
+
+@media (max-width: 768px) {
+    /* Заставляем контейнеры растягиваться */
+    .container,
+    .order-create-layout,
+    .order-form-section,
+    .order-summary-section,
+    .order-view-page .order-container {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    
+    /* Убираем фиксированные паддинги у контейнера */
+    .container {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+    
+    /* Форма на всю ширину */
+    .order-form-section,
+    .order-summary-section {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 15px !important;
+        box-sizing: border-box !important;
+    }
+    
+    /* Поле комментария на всю ширину */
+    .order-comment-input {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        font-size: 16px; /* Чтобы не зумилось на айфонах */
+    }
+    
+    /* Группа поля */
+    .order-form-content .form-group {
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    /* Кнопки на всю ширину */
+    .order-submit-btn,
+    .order-back-btn {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        margin-top: -20px;
+    }
+    
+    /* Родительские контейнеры */
+    .order-form-content,
+    .order-submit-wrapper,
+    .order-back-wrapper {
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    /* Сетка в один столбец */
+    .order-create-layout {
+        display: block !important;
+        width: 100%;
+    }
+    
+    .order-form-section,
+    .order-summary-section {
+        margin-bottom: 20px;
+    }
+}
+/* ========== УЛУЧШЕНИЕ ТАБЛИЦЫ ЗАКАЗА НА ТЕЛЕФОНАХ ========== */
+
+@media (max-width: 768px) {
+    /* Убираем горизонтальный скролл у обертки */
+    .order-items-wrapper {
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+    }
+    
+    /* Превращаем таблицу в блочную верстку (карточки) */
+    .order-items-table {
+        min-width: auto !important;
+        width: 100%;
+        display: block;
+    }
+    
+    /* Скрываем заголовки таблицы на телефонах */
+    .order-items-table thead {
+        display: none;
+    }
+    
+    /* Каждая строка становится карточкой */
+    .order-items-table tbody {
+        display: block;
+    }
+    
+    .order-items-table tbody tr {
+        display: block;
+        background: rgba(54, 168, 227, 0.05);
+        border: 1px solid #36A8E3;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        padding: 12px;
+    }
+    
+    /* Каждая ячейка - отдельная строка */
+    .order-items-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 5px;
+        border-bottom: 1px solid rgba(54, 168, 227, 0.2);
+        text-align: right;
+        font-size: 14px;
+    }
+    
+    .order-items-table tbody td:last-child {
+        border-bottom: none;
+    }
+    
+    /* Добавляем подписи к значениям */
+    .order-items-table tbody td.product-name:before {
+        content: "Товар: ";
+        font-weight: bold;
+        color: #36A8E3;
+    }
+    
+    .order-items-table tbody td.product-quantity:before {
+        content: "Количество: ";
+        font-weight: bold;
+        color: #36A8E3;
+    }
+    
+    .order-items-table tbody td.product-price:before {
+        content: "Цена: ";
+        font-weight: bold;
+        color: #36A8E3;
+    }
+    
+    .order-items-table tbody td.product-sum:before {
+        content: "Сумма: ";
+        font-weight: bold;
+        color: #36A8E3;
+    }
+    .order-back-wrapper {
+        margin-top: -20px;
+    }
+    
+    /* Стили для текста внутри ячеек */
+    .order-items-table tbody td:before {
+        flex: 1;
+        text-align: left;
+        font-weight: bold;
+        color: #36A8E3;
+    }
+    
+    /* Сумма каждого товара оранжевым цветом */
+    .order-items-table tbody td.product-sum {
+        color: #FF6637;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    
+    /* Убираем итоговую строку */
+    .order-total-row {
+        display: none !important;
+    }
+}
+/* ========== ФИКС СТИЛЕЙ ДЛЯ СТРАНИЦЫ КОНТАКТОВ ========== */
+
+/* Основной контейнер страницы контактов */
+.contact-page {
+    width: 100%;
+}
+
+.contact-page .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+/* Центрирование контента */
+.contact-page .catalog-container {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 1000px !important;
+    margin: 0 auto !important;
+    padding: 0 15px !important;
+    box-sizing: border-box !important;
+}
+
+/* Две колонки - делаем их гибкими и центрированными */
+.contact-page .contact-layout {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 30px !important;
+    width: 100% !important;
+}
+
+/* Левая колонка (Наши контакты) */
+.contact-page .contact-info-block {
+    flex: 1 !important;
+    min-width: 280px !important;
+    background: #001530;
+    border: 1px solid #36a8e3;
+    border-radius: 10px;
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+/* Правая колонка (Напишите нам) */
+.contact-page .contact-form-sidebar {
+    flex: 1 !important;
+    min-width: 280px !important;
+    background: #001530;
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid #36a8e3;
+    box-sizing: border-box;
+}
+
+/* Центрирование заголовков */
+.contact-page .contact-info-content h2,
+.contact-page .contact-form-sidebar h2 {
+    text-align: center !important;
+    margin-bottom: 25px !important;
+    width: 100% !important;
+}
+
+/* Центрирование формы */
+.contact-page .contact-form-sidebar form {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+}
+
+/* Поля ввода на всю ширину */
+.contact-page .form-input {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 15px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+    background: #08101A;
+    border: 1px solid #36A8E3;
+    border-radius: 6px;
+    color: white;
+}
+
+/* Кнопка отправки */
+.contact-page .order-submit-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px 0 0 0 !important;
+    padding: 15px !important;
+    display: block !important;
+    text-align: center !important;
+    background: #36a8e3;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.contact-page .order-submit-btn:hover {
+    background: #2b8cc9;
+    transform: translateY(-2px);
+}
+
+/* Центрирование блоков с информацией */
+.contact-page .contact-info-item {
+    text-align: left !important;
+    width: 100% !important;
+    margin: 0 0 20px 0 !important;
+    padding: 15px;
+    background: rgba(8, 16, 26, 0.7);
+    border: 1px solid #36a8e3;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+/* Социальные ссылки */
+.contact-page .social-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-top: 10px !important;
+}
+
+.contact-page .social-link {
+    display: inline-block !important;
+    padding: 8px 15px !important;
+    border-radius: 6px !important;
+    color: #fff !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+}
+
+/* ========== МОБИЛЬНАЯ ВЕРСИЯ (до 768px) ========== */
+@media (max-width: 768px) {
+    /* Колонки становятся вертикальными */
+    .contact-page .contact-layout {
+        flex-direction: column !important;
+        gap: 20px !important;
+    }
+    
+    /* Обе колонки на всю ширину */
+    .contact-page .contact-info-block,
+    .contact-page .contact-form-sidebar {
+        width: 100% !important;
+        min-width: auto !important;
+        margin: 0 !important;
+        padding: 20px !important;
+    }
+    
+    /* Центрирование заголовков */
+    .contact-page .contact-info-content h2,
+    .contact-page .contact-form-sidebar h2 {
+        text-align: center !important;
+        font-size: 22px !important;
+    }
+    
+    /* Социальные ссылки в колонку */
+    .contact-page .social-links {
+        flex-direction: column !important;
+    }
+    
+    .contact-page .social-link {
+        width: 100% !important;
+        text-align: center !important;
+    }
+    
+    /* Сетка преимуществ */
+    .contact-page .features-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 15px !important;
+        max-width: 400px !important;
+        margin: 0 auto !important;
+    }
+    
+    /* Часы работы по центру */
+    .contact-page .work-hours {
+        justify-content: center !important;
+    }
+    
+    /* Информационные блоки */
+    .contact-page .contact-info-item {
+        text-align: center !important;
+    }
+    
+    .contact-page .contact-info-item h3,
+    .contact-page .contact-info-item h4 {
+        justify-content: center !important;
+    }
+}
+
+/* ========== ОЧЕНЬ МАЛЕНЬКИЕ ЭКРАНЫ (до 576px) ========== */
+@media (max-width: 576px) {
+    .contact-page .features-grid {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .contact-page .contact-info-block,
+    .contact-page .contact-form-sidebar {
+        padding: 15px !important;
+    }
+    
+    .contact-page .order-submit-btn {
+        padding: 12px !important;
+        font-size: 14px !important;
+    }
+}
+/* Стили для кнопки выхода */
+.logout-container {
+    margin-top: 40px;
+    text-align: center;
+    padding: 20px 0;
+    border-top: 1px solid #e0e0e0;
+}
+
+.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 24px;
+    background-color: #dc3545;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background-color: #c82333;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.logout-btn i {
+    font-size: 16px;
+}
+
+/* Адаптивные стили для мобильных устройств */
+@media (max-width: 768px) {
+    .logout-btn {
+        width: 100%;
+        padding: 14px 20px;
+        font-size: 16px;
+    }
+    
+    .logout-btn i {
+        font-size: 18px;
+    }
+    
+    .logout-container {
+        margin-top: 30px;
+        padding: 15px 0;
+    }
+}
+/* ============================================ */
+/* АДАПТИВ АДМИН-ПАНЕЛИ ДЛЯ ТЕЛЕФОНОВ (до 768px) */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    
+    /* ===== ОБЩИЕ КОНТЕЙНЕРЫ ===== */
+    .admin-form,
+    [class$="-create"],
+    [class$="-update"],
+    [class$="-form"],
+    [class$="-view"] {
+        padding: 15px;
+        margin: 10px;
+        max-width: calc(100% - 20px);
+        border-radius: 8px;
+    }
+    
+    [class$="-view"] h1 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+    
+    /* ===== ТАБЛИЦЫ - ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ ===== */
+    .admin-table,
+    .grid-view,
+    [class$="-view"] table {
+        overflow-x: auto;
+        display: block;
+        width: 100%;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .admin-table table,
+    .grid-view table,
+    [class$="-view"] table {
+        min-width: 650px;
+        width: 100%;
+        display: table;
+    }
+    
+    /* Ячейки таблиц */
+    .admin-table th,
+    .admin-table td,
+    .grid-view th,
+    .grid-view td,
+    [class$="-view"] table th,
+    [class$="-view"] table td {
+        padding: 10px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    
+    .grid-view th,
+    .grid-view td {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+    
+    /* ===== ФОРМЫ ===== */
+    .admin-form label,
+    [class$="-create"] label,
+    [class$="-update"] label,
+    [class$="-form"] label {
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+    
+    .admin-form input,
+    .admin-form select,
+    .admin-form textarea,
+    [class$="-create"] input:not([type="checkbox"]):not([type="radio"]),
+    [class$="-create"] select,
+    [class$="-create"] textarea,
+    [class$="-update"] input:not([type="checkbox"]):not([type="radio"]),
+    [class$="-update"] select,
+    [class$="-update"] textarea,
+    [class$="-form"] input:not([type="checkbox"]):not([type="radio"]),
+    [class$="-form"] select,
+    [class$="-form"] textarea {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    /* Две колонки в форме -> одна колонка */
+    .two-columns,
+    [class$="-create"] .two-columns,
+    [class$="-update"] .two-columns {
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    .two-columns .column,
+    [class$="-create"] .two-columns .column,
+    [class$="-update"] .two-columns .column {
+        width: 100%;
+    }
+    
+    /* ===== КНОПКИ ===== */
+    .admin-btn,
+    .admin-btn-small,
+    [class$="-view"] .btn-default,
+    [class$="-view"] .btn-primary,
+    [class$="-view"] .btn-danger,
+    [class$="-create"] .btn-success,
+    [class$="-create"] .btn-default,
+    [class$="-update"] .btn-success,
+    [class$="-update"] .btn-default,
+    [class$="-form"] .btn-success {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        text-align: center;
+        padding: 10px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    
+    /* Группы кнопок в ряд -> колонкой */
+    .form-actions,
+    [class$="-create"] .form-actions,
+    [class$="-update"] .form-actions,
+    .admin-table .action-column {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    /* Кнопки действий в таблице */
+    .admin-table td .admin-btn-small,
+    .grid-view .action-column a {
+        display: inline-block;
+        margin: 3px;
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+    
+    /* ===== ПАГИНАЦИЯ ===== */
+    .grid-view .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin: 15px 0;
+    }
+    
+    .grid-view .pagination a,
+    .grid-view .pagination span {
+        padding: 6px 10px;
+        font-size: 12px;
+        min-width: 32px;
+        text-align: center;
+    }
+    
+    /* ===== ФИЛЬТРЫ В GRID-VIEW ===== */
+    .grid-view .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px;
+    }
+    
+    .grid-view .filters input,
+    .grid-view .filters select {
+        width: 100%;
+        min-width: auto;
+        font-size: 13px;
+        padding: 8px;
+    }
+    
+    /* ===== ОШИБКИ И ПОДСКАЗКИ ===== */
+    .help-block,
+    .has-error .help-block {
+        font-size: 11px;
+        margin-top: 3px;
+    }
+    
+    /* ===== ЗАГОЛОВКИ ===== */
+    [class$="-view"] h1,
+    [class$="-create"] h1,
+    [class$="-update"] h1,
+    .admin-form h1 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+    
+    /* ===== СТРАНИЦА ПРОСМОТРА (VIEW) ===== */
+    [class$="-view"] table th {
+        width: auto;
+        min-width: 100px;
+    }
+    
+    [class$="-view"] .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    [class$="-view"] .form-group .btn {
+        width: 100%;
+    }
+}
+
+/* ===== ДЛЯ ОЧЕНЬ МАЛЕНЬКИХ ТЕЛЕФОНОВ (до 480px) ===== */
+@media (max-width: 480px) {
+    
+    .admin-form,
+    [class$="-create"],
+    [class$="-update"],
+    [class$="-form"],
+    [class$="-view"] {
+        padding: 12px;
+        margin: 8px;
+    }
+    
+    .admin-table th,
+    .admin-table td,
+    .grid-view th,
+    .grid-view td {
+        padding: 6px 5px;
+        font-size: 11px;
+    }
+    
+    .admin-table table,
+    .grid-view table {
+        min-width: 550px;
+    }
+    
+    .admin-btn,
+    .admin-btn-small {
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+    
+    [class$="-create"] input,
+    [class$="-create"] select,
+    [class$="-create"] textarea,
+    [class$="-update"] input,
+    [class$="-update"] select,
+    [class$="-update"] textarea {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+    
+    .grid-view .pagination a,
+    .grid-view .pagination span {
+        padding: 4px 8px;
+        font-size: 11px;
+        min-width: 28px;
+    }
+    
+    /* Скрываем некоторые кнопки в переполненных таблицах */
+    .admin-table td .admin-btn-small span,
+    .grid-view .action-column a span {
+        display: none;
+    }
+    
+    .admin-table td .admin-btn-small::before,
+    .grid-view .action-column a::before {
+        font-size: 14px;
+    }
+    
+    /* Обновление: показываем иконки вместо текста */
+    .admin-btn-small.update::before {
+        content: "✏️";
+    }
+    
+    .admin-btn-small.delete::before {
+        content: "🗑️";
+    }
+    
+    .admin-btn-small.view::before {
+        content: "👁️";
+    }
+}
+/* ============================================ */
+/* АДАПТИВ АДМИН-ПАНЕЛИ - КАРТОЧКИ (без скролла) */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    
+    /* ===== ПРЕВРАЩАЕМ ТАБЛИЦЫ В КАРТОЧКИ ===== */
+    .admin-table,
+    .grid-view,
+    [class$="-view"] table {
+        overflow-x: visible !important;
+        display: block;
+    }
+    
+    /* Скрываем стандартный <table> как таблицу */
+    .admin-table table,
+    .grid-view table,
+    [class$="-view"] table {
+        display: block;
+        min-width: auto !important;
+        width: 100%;
+    }
+    
+    /* Скрываем заголовки таблицы */
+    .admin-table thead,
+    .grid-view thead,
+    [class$="-view"] table thead {
+        display: none;
+    }
+    
+    /* Каждая строка становится карточкой */
+    .admin-table tbody tr,
+    .grid-view tbody tr,
+    [class$="-view"] table tbody tr {
+        display: block;
+        background: #001530;
+        border: 1px solid #36a8e3;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        padding: 15px;
+        position: relative;
+    }
+    
+    /* Каждая ячейка - отдельная строка в карточке */
+    .admin-table td,
+    .grid-view td,
+    [class$="-view"] table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(54, 168, 227, 0.2);
+        text-align: left;
+        font-size: 13px;
+    }
+    
+    /* Убираем нижнюю границу у последней ячейки */
+    .admin-table tr td:last-child,
+    .grid-view tr td:last-child,
+    [class$="-view"] table tr td:last-child {
+        border-bottom: none;
+    }
+    
+    /* Добавляем подпись из заголовка таблицы */
+    .admin-table td:before,
+    .grid-view td:before,
+    [class$="-view"] table td:before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #36a8e3;
+        width: 40%;
+        flex-shrink: 0;
+        font-size: 12px;
+    }
+    
+    /* Содержимое ячейки */
+    .admin-table td,
+    .grid-view td,
+    [class$="-view"] table td {
+        word-break: break-word;
+    }
+    
+    /* ===== ДЕЙСТВИЯ (кнопки) ===== */
+    /* Колонка действий внизу карточки */
+    .admin-table td:last-child,
+    .grid-view .action-column,
+    [class$="-view"] table td:last-child {
+        flex-direction: column;
+        gap: 8px;
+        background: rgba(54, 168, 227, 0.05);
+        margin-top: 10px;
+        padding-top: 12px;
+        border-radius: 8px;
+    }
+    
+    .admin-table td:last-child:before,
+    .grid-view .action-column:before,
+    [class$="-view"] table td:last-child:before {
+        content: "Действия";
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    
+    .admin-table .admin-btn-small,
+    .grid-view .action-column a {
+        display: inline-block;
+        width: auto;
+        margin: 4px;
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    
+    /* ===== ФОРМЫ ===== */
+    .admin-form,
+    [class$="-create"],
+    [class$="-update"],
+    [class$="-form"],
+    [class$="-view"] {
+        padding: 15px;
+        margin: 10px;
+        border-radius: 10px;
+    }
+    
+    [class$="-view"] h1 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+    
+    /* Две колонки в одну */
+    .two-columns {
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    .two-columns .column {
+        width: 100%;
+    }
+    
+    /* Поля ввода на всю ширину */
+    .admin-form input,
+    .admin-form select,
+    .admin-form textarea,
+    [class$="-create"] input,
+    [class$="-create"] select,
+    [class$="-create"] textarea,
+    [class$="-update"] input,
+    [class$="-update"] select,
+    [class$="-update"] textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 14px;
+        padding: 10px;
+    }
+    
+    /* Кнопки на всю ширину */
+    .admin-btn,
+    .admin-btn-small,
+    [class$="-view"] .btn-default,
+    [class$="-view"] .btn-primary,
+    [class$="-view"] .btn-danger,
+    [class$="-create"] .btn-success,
+    [class$="-create"] .btn-default,
+    [class$="-update"] .btn-success,
+    [class$="-update"] .btn-default {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        text-align: center;
+        box-sizing: border-box;
+    }
+    
+    /* Группы кнопок */
+    .form-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    /* ===== ПАГИНАЦИЯ ===== */
+    .grid-view .pagination {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin: 20px 0;
+    }
+    
+    .grid-view .pagination a,
+    .grid-view .pagination span {
+        padding: 6px 12px;
+        font-size: 13px;
+        min-width: 36px;
+        text-align: center;
+    }
+    
+    /* ===== ФИЛЬТРЫ ===== */
+    .grid-view .filters {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+    
+    .grid-view .filters input,
+    .grid-view .filters select {
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+    }
+    
+    /* ===== ОБЩИЕ ===== */
+    .summary {
+        font-size: 12px;
+        text-align: center;
+        margin: 10px 0;
+    }
+}
+
+/* ===== ОЧЕНЬ МАЛЕНЬКИЕ ТЕЛЕФОНЫ (до 480px) ===== */
+@media (max-width: 480px) {
+    
+    .admin-table tr,
+    .grid-view tr,
+    [class$="-view"] table tr {
+        padding: 12px;
+    }
+    
+    .admin-table td,
+    .grid-view td,
+    [class$="-view"] table td {
+        font-size: 12px;
+        padding: 8px 0;
+    }
+    
+    .admin-table td:before,
+    .grid-view td:before,
+    [class$="-view"] table td:before {
+        font-size: 11px;
+        width: 35%;
+    }
+    
+    .admin-btn,
+    .admin-btn-small {
+        font-size: 13px;
+        padding: 8px;
+    }
+    
+    [class$="-view"] h1 {
+        font-size: 18px;
+    }
+}
+@media (max-width: 768px) {
+    .admin-table *,
+    .grid-view * {
+        float: none !important;
+        display: inline-block !important;
+    }
+    
+    .admin-table tr,
+    .grid-view tr {
+        display: block !important;
+        margin-bottom: 15px !important;
+        border: 1px solid #36a8e3 !important;
+        border-radius: 8px !important;
+        padding: 10px !important;
+    }
+    
+    .admin-table td,
+    .grid-view td {
+        display: block !important;
+        width: 100% !important;
+        padding: 5px 0 !important;
+    }
+    
+    .admin-table thead,
+    .grid-view thead {
+        display: none !important;
+    }
+}
+/* ============================================ */
+/* АДАПТИВ АДМИН-ПАНЕЛИ - ЧИСТЫЕ КАРТОЧКИ */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    
+    /* Убираем подписи, которые добавляются автоматически */
+    .admin-table td:before,
+    .grid-view td:before,
+    [class$="-view"] table td:before {
+        display: none !important;
+    }
+    
+    /* Скрываем шапку таблицы */
+    .admin-table thead,
+    .grid-view thead {
+        display: none !important;
+    }
+    
+    /* Каждая строка - карточка */
+    .admin-table tbody tr,
+    .grid-view tbody tr {
+        display: block !important;
+        background: #001530;
+        border: 1px solid #36a8e3;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        padding: 12px;
+    }
+    
+    /* Ячейки в столбик, но без лишних подписей */
+    .admin-table td,
+    .grid-view td {
+        display: block !important;
+        width: 100% !important;
+        padding: 6px 0 !important;
+        border-bottom: 1px solid rgba(54, 168, 227, 0.2);
+        text-align: left !important;
+    }
+    
+    /* Убираем границу у последней ячейки */
+    .admin-table tr td:last-child,
+    .grid-view tr td:last-child {
+        border-bottom: none !important;
+    }
+    
+    /* Кнопки в строку */
+    .admin-table td:last-child,
+    .grid-view td:last-child {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 8px !important;
+        margin-top: 8px !important;
+        padding-top: 8px !important;
+    }
+    
+    /* Кнопки */
+    .admin-btn-small,
+    .grid-view .action-column a {
+        display: inline-block !important;
+        margin: 0 !important;
+        padding: 5px 10px !important;
+        font-size: 12px !important;
+    }
+}
+/* ============================================ */
+/* ТОЛЬКО УБИРАЕМ ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    
+    /* Убираем скролл у контейнеров */
+    .admin-table,
+    .grid-view {
+        overflow-x: visible !important;
+    }
+    
+    /* Таблица не шире экрана */
+    .admin-table table,
+    .grid-view table {
+        width: 100% !important;
+        min-width: auto !important;
+        table-layout: fixed !important;
+    }
+    
+    /* Переносим длинный текст */
+    .admin-table td,
+    .admin-table th,
+    .grid-view td,
+    .grid-view th {
+        word-wrap: break-word !important;
+        white-space: normal !important;
+    }
+}
+@media (max-width: 768px) {
+    /* Таблица на всю ширину экрана */
+    .admin-table,
+    .grid-view {
+        width: 100% !important;
+        overflow-x: auto !important;
+    }
+    
+    /* Текст в ячейках переносится */
+    .admin-table td,
+    .grid-view td {
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        max-width: 200px !important;
+        min-width: 120px !important;
+    }
+    
+    /* Поле с описанием - шире */
+    .admin-table td:nth-child(3),
+    .grid-view td:nth-child(3) {
+        min-width: 200px !important;
+        max-width: 300px !important;
     }
 }

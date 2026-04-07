@@ -29,13 +29,6 @@ $this->registerCssFile('@web/css/order.css');
                     </span>
                 </p>
             </div>
-            
-            <div class="info-section">
-                <h3>Информация о доставке</h3>
-                <p><strong>Способ доставки:</strong> <?= Html::encode($order->delivery_method ?? 'Не указан') ?></p>
-                <p><strong>Адрес доставки:</strong> <?= Html::encode($order->delivery_address ?? 'Не указан') ?></p>
-                <p><strong>Способ оплаты:</strong> <?= Html::encode($order->payment_method ?? 'Не указан') ?></p>
-            </div>
         </div>
 
         <!-- Товары в заказе -->
@@ -72,3 +65,42 @@ $this->registerCssFile('@web/css/order.css');
         </div>
     </div>
 </div>
+
+<style>
+/* Стили для info-section - растягивание на всю ширину */
+.info-grid {
+    display: block;
+    width: 100%;
+}
+
+.info-section {
+    background: rgba(54, 168, 227, 0.1);
+    border-radius: 8px;
+    padding: 20px;
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Дополнительные стили для контейнера, если нужно */
+.order-container {
+    width: 100%;
+    max-width: 100%;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+/* Адаптив для мобильных */
+@media (max-width: 768px) {
+    .info-section {
+        padding: 15px;
+    }
+}
+</style>

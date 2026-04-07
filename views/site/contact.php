@@ -39,7 +39,7 @@ $this->registerMetaTag(['name' => 'description', 'content' => 'Компания 
                 <i class="fas fa-user-check"></i>
                 <div>
                     <strong>Вы авторизованы как:</strong> <?= Html::encode(Yii::$app->user->identity->first_name . ' ' . Yii::$app->user->identity->last_name) ?>
-                    <br>Поля имя и email будут заполнены автоматически.
+                    <br>Поля имя и email заполнены автоматически и недоступны для редактирования.
                 </div>
             </div>
         <?php else: ?>
@@ -107,20 +107,41 @@ $this->registerMetaTag(['name' => 'description', 'content' => 'Компания 
                                 <?= $form->field($model, 'honeypot')->textInput()->label(false) ?>
                             </div>
                             
+                            <!-- Поле Имя -->
                             <div style="margin-bottom: 20px;">
-                                <?= $form->field($model, 'name')->textInput([
-                                    'placeholder' => 'Иван Петров',
-                                    'class' => 'form-input'
-                                ])->label(false) ?>
+                                <?php if (!Yii::$app->user->isGuest): ?>
+                                    <?= $form->field($model, 'name')->textInput([
+                                        'placeholder' => 'Иван Петров',
+                                        'class' => 'form-input',
+                                        'readonly' => true,
+                                        'style' => 'background-color: #08101a; cursor: not-allowed;'
+                                    ])->label(false) ?>
+                                <?php else: ?>
+                                    <?= $form->field($model, 'name')->textInput([
+                                        'placeholder' => 'Иван Петров',
+                                        'class' => 'form-input'
+                                    ])->label(false) ?>
+                                <?php endif; ?>
                             </div>
                             
+                            <!-- Поле Email -->
                             <div style="margin-bottom: 20px;">
-                                <?= $form->field($model, 'email')->textInput([
-                                    'placeholder' => 'email@example.com',
-                                    'class' => 'form-input'
-                                ])->label(false) ?>
+                                <?php if (!Yii::$app->user->isGuest): ?>
+                                    <?= $form->field($model, 'email')->textInput([
+                                        'placeholder' => 'email@example.com',
+                                        'class' => 'form-input',
+                                        'readonly' => true,
+                                        'style' => 'background-color: #08101a; cursor: not-allowed;'
+                                    ])->label(false) ?>
+                                <?php else: ?>
+                                    <?= $form->field($model, 'email')->textInput([
+                                        'placeholder' => 'email@example.com',
+                                        'class' => 'form-input'
+                                    ])->label(false) ?>
+                                <?php endif; ?>
                             </div>
                             
+                            <!-- Поле Тема -->
                             <div style="margin-bottom: 20px;">
                                 <?= $form->field($model, 'subject')->textInput([
                                     'placeholder' => 'Тема сообщения',
@@ -128,11 +149,13 @@ $this->registerMetaTag(['name' => 'description', 'content' => 'Компания 
                                 ])->label(false) ?>
                             </div>
                             
+                            <!-- Поле Сообщение -->
                             <div style="margin-bottom: 20px;">
                                 <?= $form->field($model, 'body')->textarea([
                                     'rows' => 5,
                                     'placeholder' => 'Ваше сообщение...',
-                                    'class' => 'form-input'
+                                    'class' => 'form-input',
+                                    'wrap' => 'hard'
                                 ])->label(false) ?>
                             </div>
                             
@@ -153,3 +176,11 @@ $this->registerMetaTag(['name' => 'description', 'content' => 'Компания 
 
 <!-- Подключаем Font Awesome для иконок -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+/* Дополнительные стили для readonly полей */
+.readonly-field {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+}
+</style>

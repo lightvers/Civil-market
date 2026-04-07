@@ -188,6 +188,11 @@
     background: rgba(54, 168, 227, 0.1);
     border-radius: 8px;
     padding: 20px;
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: 0;
 }
 .info-section h3 {
     color: var(--primary-blue);
@@ -389,3 +394,4 @@
         text-align: center;
     }
 }
+

@@ -8,6 +8,9 @@ use yii\widgets\ActiveForm;
 
 $this->title = 'Вход';
 $this->params['breadcrumbs'][] = $this->title;
+
+// Подключаем Inputmask
+$this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.8/jquery.inputmask.min.js', ['depends' => [\yii\web\JqueryAsset::class]]);
 ?>
 
 <!-- Подключаем стили -->
@@ -23,7 +26,8 @@ $this->params['breadcrumbs'][] = $this->title;
 
         <?= $form->field($model, 'login')->textInput([
             'autofocus' => true,
-            'placeholder' => '+7 (999) 123-45-67 или email@mail.ru'
+            'placeholder' => '+7 (999) 123-45-67 или email@mail.ru',
+            'id' => 'login-input'
         ]) ?>
 
         <?= $form->field($model, 'password')->passwordInput(['placeholder' => '••••••••']) ?>
@@ -43,3 +47,19 @@ $this->params['breadcrumbs'][] = $this->title;
         <?php ActiveForm::end(); ?>
     </div>
 </div>
+
+<?php
+// Простая маска, которая не мешает вводу email
+$this->registerJs(<<<JS
+    $(document).ready(function() {
+        $('#login-input').inputmask({
+            mask: '+7 (999) 999-99-99',
+            placeholder: '_',
+            clearMaskOnLostFocus: false,
+            showMaskOnHover: false,
+            autoUnmask: true,  // Автоматически убирает маску при отправке
+            keepStatic: true    // Позволяет вводить email, игнорируя маску
+        });
+    });
+JS);
+?>

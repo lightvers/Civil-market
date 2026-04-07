@@ -25,7 +25,7 @@ class LoginForm extends Model
     public function attributeLabels()
     {
         return [
-            'login' => 'Телефон или Email',
+            'login' => 'Телефон',
             'password' => 'Пароль',
             'rememberMe' => 'Запомнить меня',
         ];

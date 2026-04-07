@@ -39,6 +39,7 @@ $this->registerCssFile('@web/css/order.css');
             </div>
         </div>
     </div>
+    
     <!-- История заказов -->
     <div class="profile-orders">
         <h3 class="profile-orders__title">История заказов</h3>
@@ -83,4 +84,24 @@ $this->registerCssFile('@web/css/order.css');
             </table>
         <?php endif; ?>
     </div>
+    
+    <!-- Кнопка выхода -->
+    <div class="logout-container">
+        <?= Html::a(
+            '<i class="fas fa-sign-out-alt"></i> Выйти из аккаунта', 
+            ['/site/logout'], 
+            [
+                'class' => 'logout-btn',
+                'data-method' => 'post',
+                'data-confirm' => 'Вы уверены, что хотите выйти?'
+            ]
+        ) ?>
+    </div>
 </div>
+
+<!-- Подключаем Font Awesome для иконок -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+
+</style>
