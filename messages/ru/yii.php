@@ -14,7 +14,9 @@ return [
     '{attribute} must be repeated exactly.' => 'Поле "{attribute}" должно быть повторено точно.',
     '{attribute} is too short (minimum is {min} characters).' => 'Поле "{attribute}" слишком короткое (минимум {min} символов).',
     '{attribute} is too long (maximum is {max} characters).' => 'Поле "{attribute}" слишком длинное (максимум {max} символов).',
+    '{attribute} is not a valid email address.' => 'Неккоректный ввод "{attribute}".',
     'Incorrect username or password.' => 'Неверное имя пользователя или пароль.',
+   
     
     // ========== НАЗВАНИЯ ПОЛЕЙ ==========
     'Login' => 'Логин',

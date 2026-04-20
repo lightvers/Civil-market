@@ -2,7 +2,7 @@
 
 return [
     'class' => 'yii\db\Connection',
-    'dsn' => 'mysql:host=localhost;port=3307;dbname=Civil-market',
+    'dsn' => 'mysql:host=localhost;dbname=Civil-market',
     'username' => 'root',
     'password' => '',
     'charset' => 'utf8',

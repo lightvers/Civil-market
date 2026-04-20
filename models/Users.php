@@ -46,9 +46,9 @@ class Users extends ActiveRecord implements IdentityInterface
             [['phone'], 'unique', 'message' => 'Этот телефон уже зарегистрирован'],
             
             [['email'], 'email'],
-            [['email'], 'unique', 'skipOnEmpty' => true, 'message' => 'Этот email уже занят'],
+            [['email'], 'unique', 'required', 'skipOnEmpty' => true, 'message' => 'Этот email уже занят'],
             
-            [['first_name', 'last_name'], 'string', 'max' => 100],
+            [['first_name', 'last_name', 'required'], 'string', 'max' => 100],
             [['role'], 'string', 'max' => 50],
             [['role'], 'default', 'value' => 'user'],
             

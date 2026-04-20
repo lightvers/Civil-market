@@ -7,12 +7,6 @@ $this->title = $name;
 ?>
 
 <div class="site-error">
-    <!-- Заголовок страницы -->
-    <div class="page-title">
-        <div class="container">
-            <h2>Ошибка 404</h2>
-        </div>
-    </div>
 
     <div class="container" style="text-align: center; padding: 50px 0;">
         <div style="max-width: 600px; margin: 0 auto;">

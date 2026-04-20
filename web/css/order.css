@@ -370,7 +370,7 @@
 @media (max-width: 480px) {
     .profile-data,
     .profile-orders {
-        padding: 20px;
+        padding: 10px;
     }
     .items-table,
     .profile-orders__table {

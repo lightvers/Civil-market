@@ -355,8 +355,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
 });
 
-// Добавьте в конец файла script.js
-
 // ==================== ПОИСК С АВТОПОДСКАЗКАМИ ====================
 document.addEventListener('DOMContentLoaded', function() {
     const searchIcon = document.querySelector('.search-container i');
@@ -639,3 +637,233 @@ autocompleteStyles.textContent = `
     }
 `;
 document.head.appendChild(autocompleteStyles);
+
+// ==================== СЛАЙДЕР С ПОДДЕРЖКОЙ СВАЙПОВ ====================
+document.addEventListener("DOMContentLoaded", function () {
+    let sliderContainer = document.querySelector(".slider-container");
+    let slides = document.querySelectorAll(".slide");
+    let prevBtn = document.querySelector(".slider-prev");
+    let nextBtn = document.querySelector(".slider-next");
+    let indicators = document.querySelectorAll(".indicator");
+    let slider = document.querySelector(".slider");
+    
+    if (!sliderContainer || slides.length === 0) return;
+    
+    let currentIndex = 0;
+    let slidesCount = slides.length;
+    let autoInterval = null;
+    let autoDelay = 7000; // 7 секунд
+    
+    // === Переменные для свайпов ===
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchEndX = 0;
+    let touchEndY = 0;
+    let isSwiping = false;
+    let minSwipeDistance = 50; // Минимальное расстояние для свайпа (пикселей)
+    
+    // === Функция переключения слайда ===
+    function goToSlide(index) {
+        currentIndex = index;
+        sliderContainer.style.transform = `translateX(-${100 * currentIndex}%)`;
+        
+        // Обновляем индикаторы
+        indicators.forEach((indicator, i) => {
+            indicator.classList.toggle("active", i === currentIndex);
+        });
+    }
+    
+    // === Следующий слайд ===
+    function nextSlide() {
+        currentIndex = (currentIndex + 1) % slidesCount;
+        goToSlide(currentIndex);
+    }
+    
+    // === Предыдущий слайд ===
+    function prevSlide() {
+        currentIndex = (currentIndex - 1 + slidesCount) % slidesCount;
+        goToSlide(currentIndex);
+    }
+    
+    // === Запуск автопрокрутки ===
+    function startAutoPlay() {
+        if (autoInterval) clearInterval(autoInterval);
+        autoInterval = setInterval(() => {
+            nextSlide();
+        }, autoDelay);
+    }
+    
+    // === Остановка автопрокрутки ===
+    function stopAutoPlay() {
+        if (autoInterval) {
+            clearInterval(autoInterval);
+            autoInterval = null;
+        }
+    }
+    
+    // === Обработчики свайпов (касаний) ===
+    function handleTouchStart(e) {
+        // Получаем координаты касания
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+        isSwiping = true;
+        
+        // Останавливаем автопрокрутку во время взаимодействия
+        stopAutoPlay();
+    }
+    
+    function handleTouchMove(e) {
+        if (!isSwiping) return;
+        
+        // Предотвращаем скролл страницы при горизонтальном свайпе
+        const deltaX = e.changedTouches[0].screenX - touchStartX;
+        const deltaY = e.changedTouches[0].screenY - touchStartY;
+        
+        // Если горизонтальное перемещение больше вертикального - блокируем скролл
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+            e.preventDefault();
+        }
+    }
+    
+    function handleTouchEnd(e) {
+        if (!isSwiping) return;
+        
+        touchEndX = e.changedTouches[0].screenX;
+        touchEndY = e.changedTouches[0].screenY;
+        
+        const deltaX = touchEndX - touchStartX;
+        const deltaY = touchEndY - touchStartY;
+        
+        // Проверяем, что свайп горизонтальный и достаточно длинный
+        if (Math.abs(deltaX) > minSwipeDistance && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX > 0) {
+                // Свайп вправо - предыдущий слайд
+                prevSlide();
+            } else {
+                // Свайп влево - следующий слайд
+                nextSlide();
+            }
+        }
+        
+        isSwiping = false;
+        
+        // Перезапускаем автопрокрутку
+        startAutoPlay();
+    }
+    
+    // === Обработчики мыши для десктопа (drag) ===
+    let mouseStartX = 0;
+    let isDragging = false;
+    
+    function handleMouseDown(e) {
+        mouseStartX = e.clientX;
+        isDragging = true;
+        stopAutoPlay();
+        
+        // Меняем курсор при перетаскивании
+        sliderContainer.style.cursor = "grabbing";
+        sliderContainer.style.userSelect = "none";
+        e.preventDefault();
+    }
+    
+    function handleMouseMove(e) {
+        if (!isDragging) return;
+        
+        const deltaX = e.clientX - mouseStartX;
+        
+        // Добавляем визуальный фидбек при перетаскивании
+        if (Math.abs(deltaX) > 5) {
+            e.preventDefault();
+        }
+    }
+    
+    function handleMouseUp(e) {
+        if (!isDragging) return;
+        
+        const deltaX = e.clientX - mouseStartX;
+        
+        if (Math.abs(deltaX) > minSwipeDistance) {
+            if (deltaX > 0) {
+                prevSlide();
+            } else {
+                nextSlide();
+            }
+        }
+        
+        isDragging = false;
+        sliderContainer.style.cursor = "";
+        sliderContainer.style.userSelect = "";
+        startAutoPlay();
+    }
+    
+    // === Навешиваем обработчики касаний ===
+    sliderContainer.addEventListener("touchstart", handleTouchStart, { passive: false });
+    sliderContainer.addEventListener("touchmove", handleTouchMove, { passive: false });
+    sliderContainer.addEventListener("touchend", handleTouchEnd);
+    
+    // === Навешиваем обработчики мыши для десктопа (опционально) ===
+    sliderContainer.addEventListener("mousedown", handleMouseDown);
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    
+    // === Кнопки навигации ===
+    if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+            stopAutoPlay();
+            nextSlide();
+            startAutoPlay();
+        });
+    }
+    
+    if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+            stopAutoPlay();
+            prevSlide();
+            startAutoPlay();
+        });
+    }
+    
+    // === Индикаторы ===
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener("click", function () {
+            stopAutoPlay();
+            goToSlide(index);
+            startAutoPlay();
+        });
+    });
+    
+    // === Пауза автопрокрутки при наведении ===
+    if (slider) {
+        slider.addEventListener("mouseenter", function () {
+            stopAutoPlay();
+        });
+        
+        slider.addEventListener("mouseleave", function () {
+            startAutoPlay();
+        });
+        
+        // Для touch-устройств - пауза при касании слайда
+        slider.addEventListener("touchstart", function () {
+            stopAutoPlay();
+        });
+        
+        slider.addEventListener("touchend", function () {
+            startAutoPlay();
+        });
+    }
+    
+    // === Запускаем автопрокрутку ===
+    startAutoPlay();
+    
+    // === Предотвращаем конфликт с системными жестами на iOS ===
+    document.body.addEventListener("touchmove", function(e) {
+        // Если свайп происходит на слайдере - разрешаем, иначе блокируем только при горизонтальном свайпе
+        if (sliderContainer.contains(e.target)) {
+            const deltaX = e.changedTouches[0].clientX - touchStartX;
+            const deltaY = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+                e.preventDefault();
+            }
+        }
+    }, { passive: false });
+});

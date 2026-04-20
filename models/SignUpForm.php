@@ -17,7 +17,7 @@ class SignupForm extends Model
     public function rules()
     {
         return [
-            [['phone', 'first_name', 'last_name', 'password', 'password_repeat'], 'required'],
+            [['phone', 'first_name', 'last_name', 'password', 'password_repeat', 'email'], 'required'],
             ['phone', 'string', 'max' => 20],
             ['phone', 'unique', 'targetClass' => '\app\models\Users', 'message' => 'Этот телефон уже зарегистрирован.'],
             
@@ -35,7 +35,7 @@ class SignupForm extends Model
     {
         return [
             'phone' => 'Телефон',
-            'email' => 'Email (необязательно)',
+            'email' => 'Email',
             'first_name' => 'Имя',
             'last_name' => 'Фамилия',
             'password' => 'Пароль',

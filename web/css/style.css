@@ -515,6 +515,8 @@ nav {
     min-height: 46px;
 }
 
+
+
 /* Описание категории */
 .catalog-card-description {
     font-size: 13px;
@@ -3282,6 +3284,9 @@ input::placeholder {
     }
 }
 @media (max-width: 576px) {
+    .slider-indicators {
+        display: none;
+    }
     .pro {
         display: flex;
         justify-content: center;
@@ -5448,6 +5453,10 @@ input::placeholder {
     font-size: 14px !important;
 }
 
+.logout-btn {
+   display: none; 
+}
+
 /* ========== МОБИЛЬНАЯ ВЕРСИЯ (до 768px) ========== */
 @media (max-width: 768px) {
     /* Колонки становятся вертикальными */
@@ -5523,29 +5532,34 @@ input::placeholder {
         font-size: 14px !important;
     }
 }
-/* Стили для кнопки выхода */
+
+
+/* Адаптивные стили для мобильных устройств */
+@media (max-width: 768px) {
+
+    /* Стили для кнопки выхода */
 .logout-container {
-    margin-top: 40px;
+    margin-top: -30px;
     text-align: center;
     padding: 20px 0;
-    border-top: 1px solid #e0e0e0;
 }
 
 .logout-btn {
-    display: inline-flex;
+    display: inline-block;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 12px 24px;
+    padding: 12px 40px;
     background-color: #dc3545;
     color: white;
     border-radius: 8px;
     text-decoration: none;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 500;
     transition: all 0.3s ease;
     border: none;
     cursor: pointer;
+    width: 100%;
 }
 
 .logout-btn:hover {
@@ -5559,23 +5573,11 @@ input::placeholder {
 .logout-btn i {
     font-size: 16px;
 }
-
-/* Адаптивные стили для мобильных устройств */
-@media (max-width: 768px) {
-    .logout-btn {
-        width: 100%;
-        padding: 14px 20px;
-        font-size: 16px;
-    }
     
     .logout-btn i {
         font-size: 18px;
     }
-    
-    .logout-container {
-        margin-top: 30px;
-        padding: 15px 0;
-    }
+
 }
 /* ============================================ */
 /* АДАПТИВ АДМИН-ПАНЕЛИ ДЛЯ ТЕЛЕФОНОВ (до 768px) */

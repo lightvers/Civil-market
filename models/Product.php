@@ -83,6 +83,50 @@ class Product extends \yii\db\ActiveRecord
     }
 
     /**
+     * Проверка доступного количества товара
+     * @param int $requestedQuantity Запрашиваемое количество
+     * @return bool
+     */
+    public function isAvailable($requestedQuantity = 1)
+    {
+        return $this->stock_quantity >= $requestedQuantity && $this->stock_quantity > 0;
+    }
+
+    /**
+     * Получение доступного количества для заказа
+     * @return int
+     */
+    public function getAvailableQuantity()
+    {
+        return max(0, $this->stock_quantity);
+    }
+
+    /**
+     * Списание товара со склада
+     * @param int $quantity
+     * @return bool
+     */
+    public function decreaseStock($quantity)
+    {
+        if ($this->stock_quantity >= $quantity) {
+            $this->stock_quantity -= $quantity;
+            return $this->save(false);
+        }
+        return false;
+    }
+
+    /**
+     * Возврат товара на склад (при отмене заказа)
+     * @param int $quantity
+     * @return bool
+     */
+    public function increaseStock($quantity)
+    {
+        $this->stock_quantity += $quantity;
+        return $this->save(false);
+    }
+
+    /**
      * Upload image file
      * @return bool
      */
