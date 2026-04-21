@@ -3,27 +3,62 @@
 namespace app\controllers;
 
 use Yii;
-use yii\web\Controller;
-use yii\web\Response;
-use yii\helpers\Url;
 use app\models\Cart;
 use app\models\CartItem;
 use app\models\Product;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\web\Response;
 
 class CartController extends Controller
 {
     /**
-     * Просмотр корзины
+     * {@inheritdoc}
+     */
+    public function beforeAction($action)
+    {
+        // Устанавливаем JSON формат для AJAX-экшенов
+        if (in_array($action->id, ['ajax-add', 'ajax-update', 'ajax-remove', 'ajax-index'])) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+        }
+        return parent::beforeAction($action);
+    }
+
+    /**
+     * Получение или создание корзины для текущего пользователя
+     * @return Cart|null
+     */
+    private function getCart()
+    {
+        if (Yii::$app->user->isGuest) {
+            return null;
+        }
+        
+        $userId = Yii::$app->user->id;
+        $cart = Cart::find()->where(['user_id' => $userId])->one();
+        
+        if (!$cart) {
+            $cart = new Cart();
+            $cart->user_id = $userId;
+            $cart->save();
+        }
+        
+        return $cart;
+    }
+
+    /**
+     * Отображение корзины
+     * @return string
      */
     public function actionIndex()
     {
         if (Yii::$app->user->isGuest) {
-            return $this->redirect(['/site/login']);
+            return $this->render('index', ['items' => [], 'cart' => null]);
         }
         
         $cart = $this->getCart();
         $items = $cart ? $cart->cartItems : [];
-
+        
         return $this->render('index', [
             'items' => $items,
             'cart' => $cart,
@@ -38,38 +73,38 @@ class CartController extends Controller
         Yii::$app->response->format = Response::FORMAT_JSON;
         
         if (Yii::$app->user->isGuest) {
-            return [
-                'success' => false,
-                'message' => 'Требуется авторизация',
-                'redirect' => Url::to(['/site/login'])
-            ];
+            return ['success' => false, 'items' => [], 'count' => 0, 'total' => 0];
         }
         
         $cart = $this->getCart();
+        if (!$cart) {
+            return ['success' => true, 'items' => [], 'count' => 0, 'total' => 0];
+        }
+        
         $items = [];
         $total = 0;
-        
-        if ($cart) {
-            foreach ($cart->cartItems as $item) {
-                $sum = $item->price * $item->quantity;
-                $total += $sum;
-                $items[] = [
-                    'id' => $item->id,
-                    'product_id' => $item->product_id,
-                    'product_name' => $item->product->name,
-                    'product_image' => $item->product->image_url ?: '/img/item.png',
-                    'price' => $item->price,
-                    'quantity' => $item->quantity,
-                    'sum' => $sum,
-                ];
-            }
+        foreach ($cart->cartItems as $item) {
+            $product = $item->product;
+            $itemTotal = $item->price * $item->quantity;
+            $total += $itemTotal;
+            
+            $items[] = [
+                'id' => $item->id,
+                'product_id' => $item->product_id,
+                'name' => $product ? $product->name : 'Товар удален',
+                'price' => $item->price,
+                'quantity' => $item->quantity,
+                'total' => $itemTotal,
+                'image_url' => $product ? ($product->image_url ?: '/img/item.png') : '/img/item.png',
+                'available_stock' => $product ? $product->getAvailableQuantity() : 0,
+            ];
         }
         
         return [
             'success' => true,
             'items' => $items,
-            'total' => $total,
-            'count' => $cart ? $cart->getItemsCount() : 0,
+            'count' => $cart->getItemsCount(),
+            'total' => $total
         ];
     }
 
@@ -79,29 +114,55 @@ class CartController extends Controller
     public function actionAjaxAdd()
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
+        
         if (Yii::$app->user->isGuest) {
             return [
-                'success' => false,
-                'message' => 'Требуется авторизация',
-                'redirect' => Url::to(['/site/login'])
+                'success' => false, 
+                'redirect' => Yii::$app->urlManager->createUrl(['/site/login']),
+                'error' => 'Необходимо авторизоваться'
             ];
         }
+        
         $productId = Yii::$app->request->post('product_id');
-        $quantity = Yii::$app->request->post('quantity', 1);
+        $quantity = (int)Yii::$app->request->post('quantity', 1);
+        
+        if (!$productId) {
+            return ['success' => false, 'error' => 'Не указан товар'];
+        }
+        
         $product = Product::findOne($productId);
         if (!$product) {
-            return ['success' => false, 'message' => 'Товар не найден'];
+            return ['success' => false, 'error' => 'Товар не найден'];
         }
-        $cart = $this->getOrCreateCart();
+        
+        // Проверяем наличие на складе
+        if (!$product->isAvailable($quantity)) {
+            return [
+                'success' => false, 
+                'error' => 'Товара нет в наличии. Доступно: ' . $product->getAvailableQuantity() . ' шт.'
+            ];
+        }
+        
+        $cart = $this->getCart();
         if (!$cart) {
-            return ['success' => false, 'message' => 'Ошибка создания корзины'];
+            return ['success' => false, 'error' => 'Не удалось создать корзину'];
         }
+        
+        // Ищем товар в корзине
         $cartItem = CartItem::find()
             ->where(['cart_id' => $cart->id, 'product_id' => $productId])
             ->one();
         
         if ($cartItem) {
-            $cartItem->quantity += $quantity;
+            // Проверяем, не превышает ли новое количество остаток
+            $newQuantity = $cartItem->quantity + $quantity;
+            if (!$product->isAvailable($newQuantity)) {
+                return [
+                    'success' => false, 
+                    'error' => 'Нельзя добавить больше, чем есть на складе. Доступно: ' . $product->getAvailableQuantity() . ' шт.'
+                ];
+            }
+            $cartItem->quantity = $newQuantity;
         } else {
             $cartItem = new CartItem();
             $cartItem->cart_id = $cart->id;
@@ -109,25 +170,18 @@ class CartController extends Controller
             $cartItem->quantity = $quantity;
             $cartItem->price = $product->price;
         }
+        
         if ($cartItem->save()) {
             return [
                 'success' => true,
-                'message' => 'Товар добавлен в корзину',
                 'count' => $cart->getItemsCount(),
-                'total' => $cart->getTotalPrice(),
                 'itemId' => $cartItem->id,
-                'item' => [
-                    'id' => $cartItem->id,
-                    'product_id' => $cartItem->product_id,
-                    'product_name' => $cartItem->product->name,
-                    'price' => $cartItem->price,
-                    'quantity' => $cartItem->quantity,
-                    'sum' => $cartItem->price * $cartItem->quantity,
-                ]
+                'availableStock' => $product->getAvailableQuantity(),
+                'message' => 'Товар добавлен в корзину'
             ];
-        } else {
-            return ['success' => false, 'message' => 'Ошибка при добавлении товара'];
         }
+        
+        return ['success' => false, 'error' => 'Не удалось добавить товар'];
     }
 
     /**
@@ -138,125 +192,76 @@ class CartController extends Controller
         Yii::$app->response->format = Response::FORMAT_JSON;
         
         if (Yii::$app->user->isGuest) {
-            return [
-                'success' => false,
-                'message' => 'Требуется авторизация',
-                'redirect' => Url::to(['/site/login'])
-            ];
+            return ['success' => false, 'redirect' => Yii::$app->urlManager->createUrl(['/site/login'])];
         }
         
         $itemId = Yii::$app->request->post('item_id');
-        $quantity = Yii::$app->request->post('quantity');
+        $quantity = (int)Yii::$app->request->post('quantity');
         
-        $item = CartItem::findOne($itemId);
-        if (!$item) {
-            return ['success' => false, 'message' => 'Товар не найден'];
+        if (!$itemId || $quantity < 1) {
+            return ['success' => false, 'error' => 'Некорректные данные'];
         }
         
-        // Проверяем, что товар принадлежит текущему пользователю
-        if ($item->cart->user_id != Yii::$app->user->id) {
-            return ['success' => false, 'message' => 'Доступ запрещен'];
+        $cartItem = CartItem::findOne($itemId);
+        if (!$cartItem) {
+            return ['success' => false, 'error' => 'Товар не найден в корзине'];
         }
         
-        if ($quantity > 0) {
-            $item->quantity = $quantity;
-            $item->save();
-        } else {
-            $item->delete();
+        $product = $cartItem->product;
+        if (!$product) {
+            return ['success' => false, 'error' => 'Товар не найден'];
         }
         
-        $cart = $item->cart;
-        
-        // Пересчитываем общую сумму
-        $total = 0;
-        foreach ($cart->cartItems as $cartItem) {
-            $total += $cartItem->price * $cartItem->quantity;
+        // Проверяем доступное количество на складе
+        if ($quantity > $product->getAvailableQuantity()) {
+            return [
+                'success' => false, 
+                'error' => 'Недостаточно товара на складе. Доступно: ' . $product->getAvailableQuantity() . ' шт.',
+                'maxAvailable' => $product->getAvailableQuantity()
+            ];
         }
         
-        return [
-            'success' => true,
-            'count' => $cart->getItemsCount(),
-            'total' => $total,
-            'itemTotal' => $item->price * $item->quantity,
-            'quantity' => $item->quantity,
-        ];
+        $cartItem->quantity = $quantity;
+        
+        if ($cartItem->save()) {
+            $cart = $this->getCart();
+            return [
+                'success' => true,
+                'count' => $cart ? $cart->getItemsCount() : 0,
+                'itemTotal' => $cartItem->price * $cartItem->quantity,
+                'availableStock' => $product->getAvailableQuantity()
+            ];
+        }
+        
+        return ['success' => false, 'error' => 'Не удалось обновить количество'];
     }
 
     /**
-     * AJAX удаление товара
+     * AJAX удаление товара из корзины
      */
     public function actionAjaxRemove()
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
         
         if (Yii::$app->user->isGuest) {
-            return [
-                'success' => false,
-                'message' => 'Требуется авторизация',
-                'redirect' => Url::to(['/site/login'])
-            ];
+            return ['success' => false, 'redirect' => Yii::$app->urlManager->createUrl(['/site/login'])];
         }
         
         $itemId = Yii::$app->request->post('item_id');
         
-        $item = CartItem::findOne($itemId);
-        if (!$item) {
-            return ['success' => false, 'message' => 'Товар не найден'];
+        if (!$itemId) {
+            return ['success' => false, 'error' => 'Не указан товар'];
         }
         
-        // Проверяем, что товар принадлежит текущему пользователю
-        if ($item->cart->user_id != Yii::$app->user->id) {
-            return ['success' => false, 'message' => 'Доступ запрещен'];
+        $cartItem = CartItem::findOne($itemId);
+        if ($cartItem && $cartItem->delete()) {
+            $cart = $this->getCart();
+            return [
+                'success' => true,
+                'count' => $cart ? $cart->getItemsCount() : 0
+            ];
         }
         
-        $cart = $item->cart;
-        $item->delete();
-        
-        // Пересчитываем общую сумму
-        $total = 0;
-        foreach ($cart->cartItems as $cartItem) {
-            $total += $cartItem->price * $cartItem->quantity;
-        }
-        
-        return [
-            'success' => true,
-            'count' => $cart->getItemsCount(),
-            'total' => $total,
-        ];
-    }
-
-    /**
-     * Получение корзины текущего пользователя
-     */
-    private function getCart()
-    {
-        if (Yii::$app->user->isGuest) {
-            return null;
-        }
-        
-        return Cart::find()
-            ->where(['user_id' => Yii::$app->user->id])
-            ->orderBy(['created_at' => SORT_DESC])
-            ->one();
-    }
-
-    /**
-     * Получение или создание корзины
-     */
-    private function getOrCreateCart()
-    {
-        if (Yii::$app->user->isGuest) {
-            return null;
-        }
-        
-        $cart = $this->getCart();
-        
-        if (!$cart) {
-            $cart = new Cart();
-            $cart->user_id = Yii::$app->user->id;
-            $cart->save();
-        }
-        
-        return $cart;
+        return ['success' => false, 'error' => 'Не удалось удалить товар'];
     }
 }

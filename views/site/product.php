@@ -92,6 +92,18 @@ $csrfToken = Yii::$app->request->csrfToken;
                     <?php endif; ?>
                 </div>
             </div>
+            <div class="stock-info" style="margin-top: 10px;">
+                                    <?php if ($product->stock_quantity <= 0): ?>
+                                        <i class="fa-solid fa-xmark" style="color: #ff6b6b; font-size: 14px;"></i>
+                                        <span style="color: #ff6b6b; font-size: 14px;"> Нет в наличии</span>
+                                    <?php elseif ($product->stock_quantity < 5): ?>
+                                        <i class="fa-solid fa-triangle-exclamation" style="color: #ffa500; font-size: 14px;"></i>
+                                        <span style="color: #ffa500; font-size: 14px;">Осталось: <?= $product->stock_quantity ?> шт.</span>
+                                    <?php else: ?>
+                                        <i class="fa-solid fa-check" style="color: #4caf50; font-size: 14px;"></i>
+                                        <span style="color: #4caf50; font-size: 14px;">В наличии</span>
+                                    <?php endif; ?>
+                                </div>
         </div>
     </div>
 </div>

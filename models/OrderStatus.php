@@ -17,7 +17,11 @@ use Yii;
  */
 class OrderStatus extends \yii\db\ActiveRecord
 {
-
+    // Константы статусов заказа
+    const STATUS_NEW = 1;           // Новый
+    const STATUS_PROCESSING = 2;    // В обработке
+    const STATUS_COMPLETED = 3;     // Завершен
+    const STATUS_CANCELLED = 4;     // Отменен
 
     /**
      * {@inheritdoc}
@@ -75,4 +79,16 @@ class OrderStatus extends \yii\db\ActiveRecord
         return $this->hasMany(Product::class, ['status_id' => 'id']);
     }
 
+    /**
+     * Получить все статусы в виде массива для выпадающего списка
+     * @return array
+     */
+    public static function getList()
+    {
+        return self::find()
+            ->select(['name', 'id'])
+            ->orderBy(['sort_order' => SORT_ASC])
+            ->indexBy('id')
+            ->column();
+    }
 }

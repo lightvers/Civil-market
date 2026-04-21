@@ -12,12 +12,10 @@ use app\models\Product;
 /** @var yii\widgets\ActiveForm $form */
 
 $products = Product::find()->all();
-?>
 
-<!-- Подключаем стили -->
-<link rel="stylesheet" href="<?= Yii::getAlias('@web/css/style.css') ?>">
-<!-- Подключаем скрипты -->
-<script src="<?= Yii::getAlias('@web/js/script.js') ?>"></script>
+// Получаем статусы, исключая "Отменен" (id=4)
+$statuses = OrderStatus::find()->where(['!=', 'id', 4])->all();
+?>
 
 <div style="margin-top: 40px">
 
@@ -35,7 +33,7 @@ $products = Product::find()->all();
 
         <div class="col-md-6">
             <?= $form->field($model, 'status_id')->dropDownList(
-                ArrayHelper::map(OrderStatus::find()->all(), 'id', 'name'),
+                ArrayHelper::map($statuses, 'id', 'name'),
                 ['prompt' => '— Выберите статус —']
             ) ?>
         </div>
@@ -72,17 +70,17 @@ $products = Product::find()->all();
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                    </td>
+                    </span>
                     <td>
                         <input type="number" step="0.01" name="items[<?= $index ?>][price]" value="<?= $item['price'] ?>" class="form-control item-price" readonly>
-                    </td>
+                    </span>
                     <td>
                         <input type="number" name="items[<?= $index ?>][quantity]" value="<?= $item['quantity'] ?>" class="form-control item-quantity" min="1">
-                    </td>
+                    </span>
                     <td class="item-total"><?= $item['price'] * $item['quantity'] ?></td>
                     <td>
                         <button type="button" class="btn btn-danger btn-sm remove-item">×</button>
-                    </td>
+                    </span>
                 </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -98,17 +96,16 @@ $products = Product::find()->all();
 
     <button type="button" class="btn btn-success" style="margin-left: 0" id="add-item">+ Добавить товар</button>
 
-  <div class="form-group">
-    <?= Html::a('Назад', ['index'], ['class' => 'btn btn-default', 'style' => 'margin-left: 0']) ?>
-    <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
-</div>
+    <div class="form-group">
+        <?= Html::a('Назад', ['index'], ['class' => 'btn btn-default', 'style' => 'margin-left: 0']) ?>
+        <?= Html::submitButton('Сохранить', ['class' => 'btn btn-success']) ?>
+    </div>
 
     <?php ActiveForm::end(); ?>
 
 </div>
 
 <?php
-// Генерируем опции для JS
 $productOptions = '';
 foreach ($products as $product) {
     $productOptions .= '<option value="' . $product->id . '" data-price="' . $product->price . '">' . addslashes($product->name) . '</option>';

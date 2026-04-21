@@ -26,12 +26,18 @@ $this->registerCssFile('@web/css/order.css');
         <?= Html::a('Редактировать', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
         <?= Html::a('Удалить', ['delete', 'id' => $model->id], [
             'class' => 'btn btn-danger',
-            
             'data' => [
                 'confirm' => 'Вы уверены, что хотите удалить этот заказ?',
                 'method' => 'post',
             ],
         ]) ?>
+                    <?php if ($model->status_id != 3 && $model->status_id != 4): ?>
+                        <?= Html::a('Отменить заказ', ['cancel', 'id' => $model->id], [
+                            'class' => 'btn btn-danger',
+                            'data-method' => 'post',
+                            'data-confirm' => 'Вы уверены? Товары вернутся на склад!'
+                        ]) ?>
+                    <?php endif; ?>
     </p>
 
         <div class="info-grid">

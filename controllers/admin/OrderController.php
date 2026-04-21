@@ -4,6 +4,9 @@ namespace app\controllers\admin;
 
 use Yii;
 use app\models\Order;
+use app\models\OrderItem;
+use app\models\Product;
+use app\models\OrderStatus;
 use app\models\search\OrderSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -20,6 +23,7 @@ class OrderController extends Controller
                     'class' => VerbFilter::className(),
                     'actions' => [
                         'delete' => ['POST'],
+                        'cancel' => ['POST'],
                     ],
                 ],
             ]
@@ -41,9 +45,8 @@ class OrderController extends Controller
     {
         $model = $this->findModel($id);
         
-        // Получаем товары заказа
         $items = Yii::$app->db->createCommand('
-            SELECT oi.*, p.name as product_name 
+            SELECT oi.*, p.name as product_name, p.stock_quantity
             FROM order_item oi
             LEFT JOIN product p ON p.id = oi.product_id
             WHERE oi.order_id = :order_id
@@ -55,6 +58,124 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * В обработку
+     */
+    public function actionProcess($id)
+    {
+        $model = $this->findModel($id);
+        
+        if ($model->changeStatus(OrderStatus::STATUS_PROCESSING)) {
+            Yii::$app->session->setFlash('success', 'Заказ в обработке. Уведомление отправлено пользователю.');
+        } else {
+            Yii::$app->session->setFlash('error', 'Ошибка при изменении статуса заказа');
+        }
+        
+        return $this->redirect(['view', 'id' => $model->id]);
+    }
+
+    /**
+     * Завершить
+     */
+    public function actionComplete($id)
+    {
+        $model = $this->findModel($id);
+        
+        if ($model->changeStatus(OrderStatus::STATUS_COMPLETED)) {
+            Yii::$app->session->setFlash('success', 'Заказ завершен. Уведомление отправлено пользователю.');
+        } else {
+            Yii::$app->session->setFlash('error', 'Ошибка при изменении статуса заказа');
+        }
+        
+        return $this->redirect(['view', 'id' => $model->id]);
+    }
+
+    /**
+     * Изменение статуса заказа
+     */
+    public function actionChangeStatus($id, $status_id)
+    {
+        $model = $this->findModel($id);
+        $oldStatusId = $model->status_id;
+        
+        // Если новый статус - "Отменен" и старый статус не был отменен
+        if ($status_id == OrderStatus::STATUS_CANCELLED && $oldStatusId != OrderStatus::STATUS_CANCELLED) {
+            $transaction = Yii::$app->db->beginTransaction();
+            
+            try {
+                // Возвращаем товары на склад
+                $sql = "UPDATE product p 
+                        JOIN order_item oi ON oi.product_id = p.id 
+                        SET p.stock_quantity = p.stock_quantity + oi.quantity 
+                        WHERE oi.order_id = :order_id";
+                
+                Yii::$app->db->createCommand($sql, [':order_id' => $id])->execute();
+                
+                if ($model->changeStatus($status_id)) {
+                    $transaction->commit();
+                    Yii::$app->session->setFlash('success', 'Заказ отменен, товары возвращены на склад. Уведомление отправлено пользователю.');
+                } else {
+                    throw new \Exception('Не удалось изменить статус');
+                }
+                
+            } catch (\Exception $e) {
+                $transaction->rollBack();
+                Yii::$app->session->setFlash('error', 'Ошибка: ' . $e->getMessage());
+            }
+        } else {
+            if ($model->changeStatus($status_id)) {
+                Yii::$app->session->setFlash('success', 'Статус заказа изменен. Уведомление отправлено пользователю.');
+            } else {
+                Yii::$app->session->setFlash('error', 'Ошибка при изменении статуса');
+            }
+        }
+        
+        return $this->redirect(['view', 'id' => $model->id]);
+    }
+
+    /**
+     * Отмена заказа - возврат товаров на склад
+     */
+    public function actionCancel($id)
+    {
+        $model = $this->findModel($id);
+        
+        if ($model->status_id == OrderStatus::STATUS_COMPLETED) {
+            Yii::$app->session->setFlash('error', 'Нельзя отменить завершенный заказ');
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
+        
+        if ($model->status_id == OrderStatus::STATUS_CANCELLED) {
+            Yii::$app->session->setFlash('error', 'Заказ уже отменен');
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
+        
+        $transaction = Yii::$app->db->beginTransaction();
+        
+        try {
+            // Возвращаем товары на склад
+            $sql = "UPDATE product p 
+                    JOIN order_item oi ON oi.product_id = p.id 
+                    SET p.stock_quantity = p.stock_quantity + oi.quantity 
+                    WHERE oi.order_id = :order_id";
+            
+            Yii::$app->db->createCommand($sql, [':order_id' => $id])->execute();
+            
+            if ($model->changeStatus(OrderStatus::STATUS_CANCELLED)) {
+                $transaction->commit();
+                Yii::$app->session->setFlash('success', 'Заказ №' . $model->order_number . ' отменен. Товары возвращены на склад. Уведомление отправлено пользователю.');
+            } else {
+                throw new \Exception('Не удалось изменить статус');
+            }
+            
+        } catch (\Exception $e) {
+            $transaction->rollBack();
+            Yii::$app->session->setFlash('error', 'Ошибка: ' . $e->getMessage());
+        }
+        
+        return $this->redirect(['view', 'id' => $model->id]);
+    }
+
     public function actionCreate()
     {
         $model = new Order();
@@ -63,7 +184,6 @@ class OrderController extends Controller
             $transaction = Yii::$app->db->beginTransaction();
             try {
                 if ($model->load($this->request->post()) && $model->save()) {
-                    // Сохраняем товары
                     $items = Yii::$app->request->post('items', []);
                     foreach ($items as $item) {
                         if (!empty($item['product_id'])) {
@@ -72,6 +192,13 @@ class OrderController extends Controller
                                 'product_id' => $item['product_id'],
                                 'price' => $item['price'],
                                 'quantity' => $item['quantity'],
+                            ])->execute();
+                            
+                            Yii::$app->db->createCommand("
+                                UPDATE product SET stock_quantity = stock_quantity - :quantity WHERE id = :product_id
+                            ", [
+                                ':quantity' => $item['quantity'],
+                                ':product_id' => $item['product_id']
                             ])->execute();
                         }
                     }
@@ -82,8 +209,6 @@ class OrderController extends Controller
                 $transaction->rollBack();
                 throw $e;
             }
-        } else {
-            $model->loadDefaultValues();
         }
 
         return $this->render('create', [
@@ -96,10 +221,22 @@ class OrderController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            // Обновляем товары
             $transaction = Yii::$app->db->beginTransaction();
             try {
-                // Удаляем старые товары
+                // Возвращаем старые товары
+                $oldItems = Yii::$app->db->createCommand('
+                    SELECT * FROM order_item WHERE order_id = :order_id
+                ', [':order_id' => $model->id])->queryAll();
+                
+                foreach ($oldItems as $item) {
+                    Yii::$app->db->createCommand("
+                        UPDATE product SET stock_quantity = stock_quantity + :quantity WHERE id = :product_id
+                    ", [
+                        ':quantity' => $item['quantity'],
+                        ':product_id' => $item['product_id']
+                    ])->execute();
+                }
+                
                 Yii::$app->db->createCommand('DELETE FROM order_item WHERE order_id = :order_id', [
                     ':order_id' => $model->id
                 ])->execute();
@@ -114,6 +251,13 @@ class OrderController extends Controller
                             'price' => $item['price'],
                             'quantity' => $item['quantity'],
                         ])->execute();
+                        
+                        Yii::$app->db->createCommand("
+                            UPDATE product SET stock_quantity = stock_quantity - :quantity WHERE id = :product_id
+                        ", [
+                            ':quantity' => $item['quantity'],
+                            ':product_id' => $item['product_id']
+                        ])->execute();
                     }
                 }
                 $transaction->commit();
@@ -124,7 +268,6 @@ class OrderController extends Controller
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
-        // Получаем товары заказа для формы
         $items = Yii::$app->db->createCommand('
             SELECT product_id, price, quantity 
             FROM order_item 
@@ -142,15 +285,28 @@ class OrderController extends Controller
     {
         $transaction = Yii::$app->db->beginTransaction();
         try {
-            // Удаляем товары
+            $items = Yii::$app->db->createCommand('
+                SELECT * FROM order_item WHERE order_id = :order_id
+            ', [':order_id' => $id])->queryAll();
+            
+            foreach ($items as $item) {
+                Yii::$app->db->createCommand("
+                    UPDATE product SET stock_quantity = stock_quantity + :quantity WHERE id = :product_id
+                ", [
+                    ':quantity' => $item['quantity'],
+                    ':product_id' => $item['product_id']
+                ])->execute();
+            }
+            
             Yii::$app->db->createCommand('DELETE FROM order_item WHERE order_id = :order_id', [
                 ':order_id' => $id
             ])->execute();
             
-            // Удаляем заказ
             $this->findModel($id)->delete();
             
             $transaction->commit();
+            
+            Yii::$app->session->setFlash('success', 'Заказ удален, товары возвращены на склад');
         } catch (\Exception $e) {
             $transaction->rollBack();
             throw $e;
@@ -167,4 +323,31 @@ class OrderController extends Controller
 
         throw new NotFoundHttpException('Запрашиваемая страница не существует.');
     }
+
+    public function actionTestNotif($id)
+{
+    $order = $this->findModel($id);
+    
+    // Создаем уведомление напрямую
+    $result = \app\models\Notification::create(
+        $order->user_id,
+        $order->id,
+        'Тест уведомления',
+        'Это тестовое уведомление для заказа №' . $order->order_number,
+        'info'
+    );
+    
+    if ($result) {
+        echo "✅ Уведомление создано! ID: " . $result->id;
+        echo "<br>User ID: " . $result->user_id;
+        echo "<br>Order ID: " . $result->order_id;
+        echo "<br>Title: " . $result->title;
+    } else {
+        echo "❌ Ошибка создания уведомления";
+    }
+    
+    // Проверяем сколько всего уведомлений
+    $count = \app\models\Notification::find()->count();
+    echo "<br><br>Всего уведомлений в базе: " . $count;
+}
 }

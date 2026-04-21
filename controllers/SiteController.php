@@ -15,6 +15,8 @@ use app\models\Product;
 use app\models\ProductSpec;
 use app\models\Service;
 use app\models\ContactMessage;
+use app\models\Cart;
+use yii\helpers\ArrayHelper;
 
 class SiteController extends Controller
 {
@@ -353,6 +355,83 @@ class SiteController extends Controller
         
         return $filters;
     }
+    
+    /**
+ * AJAX поиск товаров для каталога
+ */
+public function actionSearchProducts()
+{
+    Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+    
+    $query = Yii::$app->request->get('q', '');
+    $query = trim($query);
+    
+    if (strlen($query) < 2) {
+        return [
+            'success' => true,
+            'products' => [],
+            'totalCount' => 0,
+            'query' => $query
+        ];
+    }
+    
+    $searchTerm = '%' . $query . '%';
+    
+    // Поиск товаров
+    $productsQuery = Product::find()
+        ->where(['like', 'name', $searchTerm, false])
+        ->orWhere(['like', 'description', $searchTerm, false]);
+    
+    $totalCount = $productsQuery->count();
+    $products = $productsQuery->limit(20)->all();
+    
+    // Получаем корзину пользователя
+    $cartItems = [];
+    if (!Yii::$app->user->isGuest) {
+        $cart = \app\models\Cart::find()->where(['user_id' => Yii::$app->user->id])->one();
+        if ($cart) {
+            $cartItems = \yii\helpers\ArrayHelper::map($cart->cartItems, 'product_id', function($item) {
+                return [
+                    'id' => $item->id,
+                    'quantity' => $item->quantity
+                ];
+            });
+        }
+    }
+    
+    $resultProducts = [];
+    foreach ($products as $product) {
+        $specs = [];
+        foreach ($product->productSpecs as $spec) {
+            $specs[] = [
+                'spec_name' => $spec->spec_name,
+                'spec_value' => $spec->spec_value
+            ];
+        }
+        
+        $cartItem = $cartItems[$product->id] ?? null;
+        
+        $resultProducts[] = [
+            'id' => $product->id,
+            'name' => $product->name,
+            'price' => $product->price,
+            'image_url' => $product->image_url ?: '/img/item.png',
+            'url' => \yii\helpers\Url::to(['/site/product', 'id' => $product->id]),
+            'stock_quantity' => $product->stock_quantity ?? 0,
+            'specs' => $specs,
+            'in_cart' => $cartItem !== null,
+            'cart_item_id' => $cartItem['id'] ?? null,
+            'cart_quantity' => $cartItem['quantity'] ?? null,
+        ];
+    }
+    
+    return [
+        'success' => true,
+        'products' => $resultProducts,
+        'totalCount' => $totalCount,
+        'query' => $query
+    ];
+}
 
     /**
      * Displays pay and delivery page.

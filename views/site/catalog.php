@@ -169,6 +169,19 @@ $csrfToken = Yii::$app->request->csrfToken;
                                     <?php endif; ?>
                                 </div>
                             </div>
+                            <!-- В product-card1 после цены добавьте -->
+                                <div class="stock-info" style="margin-top: 10px;">
+                                    <?php if ($product->stock_quantity <= 0): ?>
+                                        <i class="fa-solid fa-xmark" style="color: #ff6b6b; font-size: 14px;"></i>
+                                        <span style="color: #ff6b6b; font-size: 14px;"> Нет в наличии</span>
+                                    <?php elseif ($product->stock_quantity < 5): ?>
+                                        <i class="fa-solid fa-triangle-exclamation" style="color: #ffa500; font-size: 14px;"></i>
+                                        <span style="color: #ffa500; font-size: 14px;">Осталось: <?= $product->stock_quantity ?> шт.</span>
+                                    <?php else: ?>
+                                        <i class="fa-solid fa-check" style="color: #4caf50; font-size: 14px;"></i>
+                                        <span style="color: #4caf50; font-size: 14px;">В наличии</span>
+                                    <?php endif; ?>
+                                </div>
                         </div>
                     </a>
                 </div>
@@ -303,39 +316,41 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function(e) {
         const target = e.target;
         
-        // Добавление в корзину
-        if (target.classList.contains('add-to-cart')) {
-            e.preventDefault();
-            const productId = target.dataset.productId;
-            const controls = target.closest('.cart-controls');
+        // Обновленный обработчик добавления в корзину
+if (target.classList.contains('add-to-cart')) {
+    e.preventDefault();
+    const productId = target.dataset.productId;
+    const controls = target.closest('.cart-controls');
 
-            checkAuth(function() {
-                fetch('<?= Url::to(['/cart/ajax-add']) ?>', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                    body: csrfParam + '=' + csrfToken + '&product_id=' + productId + '&quantity=1'
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (!handleResponse(data)) return;
-                    if (data.success) {
-                        updateCartCounter(data.count);
-                        // Добавляем контролы количества и кнопку "Перейти в корзину" с единым стилем
-                        controls.innerHTML = `
-                            <div class="cart-buttons-wrapper" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px">
-                                <div class="quantity-controls" style="display: flex; gap: 5px; align-items: center;">
-                                    <button class="quantity-btn decrease" data-item-id="${data.itemId}">-</button>
-                                    <span class="quantity-value" data-item-id="${data.itemId}">1</span>
-                                    <button class="quantity-btn increase" data-item-id="${data.itemId}">+</button>
-                                </div>
-                                <a href="<?= Url::to(['/cart/index']) ?>" class="cart-link-btn">Перейти в корзину</a>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => console.error('Ошибка:', error));
-            });
-        }
+    checkAuth(function() {
+        fetch('<?= Url::to(['/cart/ajax-add']) ?>', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: csrfParam + '=' + csrfToken + '&product_id=' + productId + '&quantity=1'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!handleResponse(data)) return;
+            if (data.success) {
+                updateCartCounter(data.count);
+                // Добавляем контролы количества и кнопку "Перейти в корзину"
+                controls.innerHTML = `
+                    <div class="cart-buttons-wrapper" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px">
+                        <div class="quantity-controls" style="display: flex; gap: 5px; align-items: center;">
+                            <button class="quantity-btn decrease" data-item-id="${data.itemId}">-</button>
+                            <span class="quantity-value" data-item-id="${data.itemId}">1</span>
+                            <button class="quantity-btn increase" data-item-id="${data.itemId}">+</button>
+                        </div>
+                        <a href="<?= Url::to(['/cart/index']) ?>" class="cart-link-btn">Перейти в корзину</a>
+                    </div>
+                `;
+            } else if (data.error) {
+                showErrorModal(data.error);
+            }
+        })
+        .catch(error => console.error('Ошибка:', error));
+    });
+}
         
         // Увеличение количества
         if (target.classList.contains('increase')) {
@@ -451,159 +466,174 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchClear = document.getElementById('catalog-search-clear');
     const productsGrid = document.querySelector('.products-grid');
     
-    if (!searchInput || !productsGrid) return;
+    if (!searchInput) return;
     
-    // Сохраняем оригинальные названия и характеристики
-    const allProducts = Array.from(document.querySelectorAll('.product-card1'));
-    const productsData = allProducts.map(product => {
-        const titleElement = product.querySelector('.product-title');
-        const specElements = Array.from(product.querySelectorAll('.spec-item'));
+    let searchTimeout;
+    
+    function searchProducts() {
+        const query = searchInput.value.trim();
         
-        return {
-            element: product,
-            titleElement: titleElement,
-            originalTitle: titleElement?.innerHTML || '',
-            specElements: specElements,
-            originalSpecs: specElements.map(spec => spec.innerHTML)
-        };
-    });
-    
-    // Функция выделения текста
-    function highlightText(text, searchTerm) {
-        if (!searchTerm || !text) return text;
-        const regex = new RegExp(`(${escapeRegex(searchTerm)})`, 'gi');
-        return text.replace(regex, '<mark style="background: #ffc107; color: #001530; padding: 0 3px; border-radius: 3px;">$1</mark>');
+        if (query.length < 2) {
+            // Если меньше 2 символов - перезагружаем страницу
+            if (query === '') {
+                window.location.reload();
+            }
+            return;
+        }
+        
+        // Показываем индикатор загрузки
+        showLoading();
+        
+        fetch('<?= Url::to(['/site/search-products']) ?>?q=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateProductsGrid(data);
+                }
+                hideLoading();
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+                hideLoading();
+            });
     }
     
-    function escapeRegex(string) {
-        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function showLoading() {
+        let loader = document.querySelector('.search-loader');
+        if (!loader) {
+            loader = document.createElement('div');
+            loader.className = 'search-loader';
+            loader.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 50px; color: #36A8E3;';
+            loader.innerHTML = '<i class="fas fa-spinner fa-spin fa-2x"></i><p>Поиск...</p>';
+            productsGrid.appendChild(loader);
+        }
+        loader.style.display = 'block';
+    }
+    
+    function hideLoading() {
+        const loader = document.querySelector('.search-loader');
+        if (loader) loader.style.display = 'none';
+    }
+    
+    function updateProductsGrid(data) {
+        // Скрываем все товары
+        const allProducts = productsGrid.querySelectorAll('.product-card1');
+        allProducts.forEach(product => {
+            product.style.display = 'none';
+        });
+        
+        const countElement = productsGrid.querySelector('.col-vo');
+        const pagination = productsGrid.querySelector('.pagination');
+        
+        if (data.products.length > 0) {
+            // Обновляем счетчик
+            if (countElement) {
+                countElement.style.display = 'block';
+                countElement.textContent = `Найдено товаров: ${data.totalCount} шт.`;
+            }
+            
+            // Показываем найденные товары
+            data.products.forEach((product, index) => {
+                if (allProducts[index]) {
+                    // Обновляем существующую карточку
+                    updateProductCard(allProducts[index], product);
+                    allProducts[index].style.display = '';
+                }
+            });
+            
+            // Скрываем пагинацию при поиске
+            if (pagination) pagination.style.display = 'none';
+            
+        } else {
+            // Ничего не найдено
+            if (countElement) countElement.style.display = 'none';
+            if (pagination) pagination.style.display = 'none';
+            showNoResults(data.query);
+        }
+    }
+    
+    function updateProductCard(card, product) {
+        const link = card.querySelector('a');
+        if (link) link.href = product.url;
+        
+        const image = card.querySelector('.product-image');
+        if (image) image.style.backgroundImage = `url('${product.image_url}')`;
+        
+        const title = card.querySelector('.product-title');
+        if (title) title.textContent = product.name;
+        
+        const price = card.querySelector('.current-price');
+        if (price) price.textContent = new Intl.NumberFormat('ru-RU').format(product.price) + ' руб.';
+        
+        // Обновляем характеристики
+        const specsContainer = card.querySelector('.product-specs');
+        if (specsContainer && product.specs) {
+            specsContainer.innerHTML = '';
+            product.specs.slice(0, 4).forEach(spec => {
+                const specItem = document.createElement('div');
+                specItem.className = 'spec-item';
+                specItem.innerHTML = `
+                    <div class="spec-name">${escapeHtml(spec.spec_name)}:</div>
+                    <div class="spec-value">${escapeHtml(spec.spec_value)}</div>
+                `;
+                specsContainer.appendChild(specItem);
+            });
+        }
+        
+        // Обновляем наличие
+        const stockInfo = card.querySelector('.stock-info');
+        if (stockInfo) {
+            if (product.stock_quantity <= 0) {
+                stockInfo.innerHTML = '<i class="fa-solid fa-xmark" style="color: #ff6b6b;"></i><span style="color: #ff6b6b;"> Нет в наличии</span>';
+            } else if (product.stock_quantity < 5) {
+                stockInfo.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color: #ffa500;"></i><span style="color: #ffa500;"> Осталось: ${product.stock_quantity} шт.</span>`;
+            } else {
+                stockInfo.innerHTML = '<i class="fa-solid fa-check" style="color: #4caf50;"></i><span style="color: #4caf50;"> В наличии</span>';
+            }
+        }
+    }
+    
+    function showNoResults(query) {
+        let noResults = productsGrid.querySelector('.no-results-message');
+        if (!noResults) {
+            noResults = document.createElement('div');
+            noResults.className = 'no-results-message';
+            noResults.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 50px; background: #001530; border-radius: 10px;';
+            productsGrid.appendChild(noResults);
+        }
+        noResults.innerHTML = `
+            <i class="fas fa-search" style="font-size: 48px; color: #36A8E3; margin-bottom: 15px;"></i>
+            <p>По запросу "<strong>${escapeHtml(query)}</strong>" ничего не найдено</p>
+            <button onclick="location.reload()" style="padding: 10px 25px; background: #36A8E3; border: none; border-radius: 5px; color: white; cursor: pointer;">Сбросить поиск</button>
+        `;
+        noResults.style.display = 'block';
     }
     
     function escapeHtml(text) {
+        if (!text) return '';
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
     }
     
-    // Сброс выделения (возврат к оригиналу)
-    function resetHighlights() {
-        productsData.forEach(data => {
-            if (data.titleElement) {
-                data.titleElement.innerHTML = data.originalTitle;
-            }
-            data.specElements.forEach((spec, index) => {
-                spec.innerHTML = data.originalSpecs[index];
-            });
-        });
-    }
-    
-    // Основная функция поиска
-    function searchProducts() {
-        const searchTerm = searchInput.value.trim();
-        let visibleCount = 0;
-        
-        // Сначала сбрасываем выделение
-        resetHighlights();
-        
-        if (searchTerm === '') {
-            // Показываем все товары
-            allProducts.forEach(product => {
-                product.style.display = '';
-            });
-            visibleCount = allProducts.length;
-            
-            if (searchClear) searchClear.style.display = 'none';
-            updateNoResultsMessage(false, '');
-            return;
-        }
-        
-        const searchTermLower = searchTerm.toLowerCase();
-        
-        allProducts.forEach((product, idx) => {
-            const data = productsData[idx];
-            const title = data.originalTitle.toLowerCase();
-            const specsText = data.originalSpecs.map(s => s.toLowerCase()).join(' ');
-            
-            const titleMatches = title.includes(searchTermLower);
-            const specsMatch = specsText.includes(searchTermLower);
-            const matches = titleMatches || specsMatch;
-            
-            if (matches) {
-                product.style.display = '';
-                visibleCount++;
-                
-                // Выделяем текст в названии
-                if (data.titleElement && titleMatches) {
-                    const highlightedTitle = highlightText(data.originalTitle, searchTerm);
-                    data.titleElement.innerHTML = highlightedTitle;
-                }
-                
-                // Выделяем текст в характеристиках
-                if (specsMatch) {
-                    data.specElements.forEach((spec, specIdx) => {
-                        const originalSpec = data.originalSpecs[specIdx];
-                        if (originalSpec.toLowerCase().includes(searchTermLower)) {
-                            spec.innerHTML = highlightText(originalSpec, searchTerm);
-                        }
-                    });
-                }
-            } else {
-                product.style.display = 'none';
-            }
-        });
+    // Задержка при вводе
+    searchInput.addEventListener('input', function() {
+        if (searchTimeout) clearTimeout(searchTimeout);
         
         // Показываем/скрываем кнопку очистки
         if (searchClear) {
-            searchClear.style.display = searchTerm ? 'block' : 'none';
+            searchClear.style.display = this.value.trim() ? 'block' : 'none';
         }
         
-        // Показываем сообщение если ничего не найдено
-        updateNoResultsMessage(visibleCount === 0, searchTerm);
-    }
-    
-    function updateNoResultsMessage(show, searchTerm) {
-        let noResultsDiv = document.querySelector('.no-results-message');
-        
-        if (show && searchTerm) {
-            if (!noResultsDiv) {
-                noResultsDiv = document.createElement('div');
-                noResultsDiv.className = 'no-results-message';
-                noResultsDiv.style.gridColumn = '1 / -1';
-                noResultsDiv.style.textAlign = 'center';
-                noResultsDiv.style.padding = '50px';
-                noResultsDiv.style.background = '#001530';
-                noResultsDiv.style.borderRadius = '10px';
-                noResultsDiv.innerHTML = `
-                    <i class="fas fa-search" style="font-size: 48px; color: #36A8E3; margin-bottom: 15px; display: block;"></i>
-                    <p>По запросу "<strong>${escapeHtml(searchTerm)}</strong>" ничего не найдено</p>
-                    <button id="clear-search-btn" style="padding: 10px 25px; background: #36A8E3; border: none; border-radius: 5px; color: white; cursor: pointer;">Очистить поиск</button>
-                `;
-                productsGrid.appendChild(noResultsDiv);
-                
-                document.getElementById('clear-search-btn')?.addEventListener('click', function() {
-                    searchInput.value = '';
-                    searchProducts();
-                    searchInput.focus();
-                });
-            } else {
-                noResultsDiv.style.display = 'block';
-                const strong = noResultsDiv.querySelector('strong');
-                if (strong) strong.textContent = escapeHtml(searchTerm);
-            }
-        } else if (noResultsDiv) {
-            noResultsDiv.style.display = 'none';
-        }
-    }
-    
-    // Обработчик ввода
-    searchInput.addEventListener('input', searchProducts);
+        searchTimeout = setTimeout(searchProducts, 500);
+    });
     
     // Очистка поиска
     if (searchClear) {
         searchClear.addEventListener('click', function() {
             searchInput.value = '';
-            searchProducts();
-            searchInput.focus();
+            searchClear.style.display = 'none';
+            window.location.reload();
         });
     }
 });

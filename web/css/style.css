@@ -117,7 +117,7 @@ body.has-fixed-header {
     text-shadow: 1px 1px 20px #57c1ff;
 }
 nav {
-    gap: 40px;
+    gap: 20px;
     margin: 0 auto;
 }
 .header .nav a {
@@ -3448,7 +3448,7 @@ input::placeholder {
         padding: 10px 30px;
     }
     nav {
-        gap: 30px;
+        gap: 10px;
     }
     .products-grid {
         grid-template-columns: repeat(4, 1fr);
@@ -3457,7 +3457,7 @@ input::placeholder {
         width: calc(33.333% - 20px);
     }
 }
-@media (max-width: 992px) {
+@media (max-width: 1044px) {
     .header {
         padding: 12px 20px;
         flex-wrap: wrap;
@@ -3468,16 +3468,22 @@ input::placeholder {
     body.has-fixed-header {
         padding-top: 60px;
     }
-    .burger-menu,
-    nav.active {
-        display: flex;
+    .burger-menu {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 30px;
+        height: 21px;
+        cursor: pointer;
+        z-index: 1001;
     }
-    .interactive-map,
-    map,
-    nav {
+    .logo {
         display: none;
     }
-    nav {
+    
+    /* Навигация - скрыта по умолчанию */
+    .nav {
+        display: none !important;
         position: absolute;
         top: 100%;
         left: 0;
@@ -3487,7 +3493,14 @@ input::placeholder {
         padding: 20px;
         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         z-index: 999;
+        border-bottom: 1px solid #295d7c;
     }
+    
+    /* Показываем меню при активном классе */
+    .nav.active {
+        display: flex !important;
+    }
+    
     .header .nav a {
         font-size: 16px;
         padding: 10px 0;
@@ -3518,7 +3531,7 @@ input::placeholder {
         width: 100%;
     }
 }
-@media (max-width: 768px) {
+@media (max-width: 990px) {
     .service-card__icon {
         display: none;
     }
@@ -6250,4 +6263,184 @@ input::placeholder {
         min-width: 200px !important;
         max-width: 300px !important;
     }
+}
+/* ========== УВЕДОМЛЕНИЯ ========== */
+.notification-icon {
+    position: relative;
+    cursor: pointer;
+    color: var(--text-light);
+    transition: color 0.3s;
+}
+
+.notification-icon:hover {
+    color: var(--primary-orange);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #c34339;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 18px;
+    text-align: center;
+}
+/* ========== УВЕДОМЛЕНИЯ ========== */
+.notification-icon {
+    position: relative;
+    cursor: pointer;
+    color: #fff;
+    transition: color 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.notification-icon:hover {
+    color: #36a8e3;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #c34339;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: bold;
+    min-width: 18px;
+    text-align: center;
+}
+
+.notification-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.notification-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 35px;
+    width: 320px;
+    background: #001530;
+    border: 1px solid #36a8e3;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    z-index: 1000;
+}
+
+.notification-header {
+    padding: 12px 15px;
+    border-bottom: 1px solid #36a8e3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header strong {
+    color: white;
+}
+
+.mark-all-link {
+    color: #36a8e3;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.mark-all-link:hover {
+    color: #91daff;
+}
+
+.notification-list {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.notification-empty {
+    padding: 30px;
+    text-align: center;
+    color: #91daff;
+}
+
+.notification-item {
+    display: block;
+    padding: 12px 15px;
+    text-decoration: none;
+    border-bottom: 1px solid #295d7c;
+    transition: background 0.3s;
+}
+
+.notification-item.unread {
+    background: rgba(54, 168, 227, 0.1);
+}
+
+.notification-item:hover {
+    background: rgba(54, 168, 227, 0.2);
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.notification-message {
+    color: #91daff;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.notification-time {
+    color: #666;
+    font-size: 11px;
+}
+
+.notification-new-badge {
+    background: #ff6637;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    margin-left: 10px;
+}
+
+.notification-footer {
+    padding: 10px 15px;
+    border-top: 1px solid #36a8e3;
+    text-align: center;
+}
+
+.notification-footer a {
+    color: #36a8e3;
+    text-decoration: none;
+}
+
+.notification-footer a:hover {
+    color: #91daff;
+}
+
+/* Скролл */
+.notification-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notification-list::-webkit-scrollbar-track {
+    background: #001530;
+    border-radius: 10px;
+}
+
+.notification-list::-webkit-scrollbar-thumb {
+    background: #36a8e3;
+    border-radius: 10px;
 }

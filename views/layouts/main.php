@@ -6,6 +6,7 @@
 use yii\helpers\Html;
 use yii\helpers\Url;
 use sjaakp\icon\Icon;
+use app\widgets\NotificationWidget;
 
 $this->registerCsrfMetaTags();
 $this->registerMetaTag(['charset' => Yii::$app->charset], 'charset');
@@ -23,6 +24,7 @@ $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, 
     <!-- Подключаем Font Awesome 6 (бесплатно) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
+    
     <!-- КРИТИЧЕСКИЙ CSS -->
     <style>
         /* Стили для шапки и первого экрана */
@@ -39,6 +41,39 @@ $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, 
         .nav a { color: white; margin: 0 10px; text-decoration: none; }
         .slider { position: relative; width: 100%; overflow: hidden; }
         .slide-image { width: 100%; height: auto; }
+        
+        /* Стили для уведомлений */
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .dropdown-menu-notifications {
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .notification-item {
+            white-space: normal;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .notification-item.unread {
+            background-color: #f0f8ff;
+        }
+        .notification-item:hover {
+            background-color: #f5f5f5;
+        }
     </style>  
     
     <link rel="stylesheet" href="/css/style.css">
@@ -119,6 +154,11 @@ $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, 
                 <span class="cart-badge"><?= $cartCount ?></span>
             <?php endif; ?>
         </a>       
+        
+        <!-- Уведомления -->
+        <?php if (!Yii::$app->user->isGuest): ?>
+            <?= NotificationWidget::widget() ?>
+        <?php endif; ?>
         
         <?php if (Yii::$app->user->isGuest): ?>
             <!-- Для неавторизованных: иконка ведет на страницу входа -->
@@ -209,9 +249,39 @@ use yii\web\YiiAsset;
 YiiAsset::register($this);
 ?>
 
+<!-- jQuery (необходим для Bootstrap) -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
 <!-- Скрипты -->
 <script src="<?= Url::to('@web/js/cart.js') ?>"></script>
 <script src="<?= Url::to('@web/js/script.js') ?>"></script>
+
+<!-- Скрипт для обновления уведомлений -->
+<script>
+// Функция для обновления количества непрочитанных уведомлений
+function updateUnreadCount() {
+    // Используем правильный URL через Yii
+    var url = '<?= \yii\helpers\Url::to(['/notification/get-unread-count']) ?>';
+    
+    $.get(url, function(data) {
+        var countElement = $('#notification-count');
+        if (data.count > 0) {
+            countElement.text(data.count).show();
+        } else {
+            countElement.hide();
+        }
+    }).fail(function() {
+        console.log("Ошибка получения уведомлений");
+    });
+}
+
+// Запуск при загрузке страницы
+$(document).ready(function() {
+    updateUnreadCount();
+    // Обновляем каждые 30 секунд
+    setInterval(updateUnreadCount, 30000); 
+});
+</script>
 
 <?php $this->endBody() ?>
 </body>

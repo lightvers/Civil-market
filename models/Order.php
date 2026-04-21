@@ -3,10 +3,9 @@
 namespace app\models;
 
 use Yii;
+use yii\db\ActiveRecord;
 
 /**
- * This is the model class for table "order".
- *
  * @property int $id
  * @property int $user_id
  * @property string $order_number
@@ -17,26 +16,20 @@ use Yii;
  *
  * @property OrderStatus $status
  * @property Users $user
+ * @property OrderItem[] $orderItems
  */
-class Order extends \yii\db\ActiveRecord
+class Order extends ActiveRecord
 {
+    public $items = [];
 
- public $items = [];
-    /**
-     * {@inheritdoc}
-     */
     public static function tableName()
     {
         return 'order';
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function rules()
     {
         return [
-            [['comment'], 'default', 'value' => null],
             [['user_id', 'order_number', 'status_id', 'total_amount'], 'required'],
             [['user_id', 'status_id'], 'integer'],
             [['total_amount'], 'number'],
@@ -49,39 +42,49 @@ class Order extends \yii\db\ActiveRecord
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function attributeLabels()
+    // СВЯЗЬ С ПОЛЬЗОВАТЕЛЕМ (Оставляем только одну копию)
+    public function getUser()
     {
-        return [
-            'id' => 'ID',
-            'user_id' => 'Пользователь',
-            'order_number' => 'Номер заказа',
-            'status_id' => 'Статус',
-            'total_amount' => 'Общая сумма',
-            'comment' => 'Комментарий',
-            'created_at' => 'Дата создания',
-        ];
+        return $this->hasOne(Users::class, ['id' => 'user_id']);
     }
 
-    /**
-     * Gets query for [[Status]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
+    // СВЯЗЬ СО СТАТУСОМ
     public function getStatus()
     {
         return $this->hasOne(OrderStatus::class, ['id' => 'status_id']);
     }
 
-    /**
-     * Gets query for [[User]].
-     *
-     * @return \yii\db\ActiveQuery
-     */
-    public function getUser()
+    // СВЯЗЬ С ТОВАРАМИ (Добавляем сюда)
+    public function getOrderItems()
     {
-        return $this->hasOne(Users::class, ['id' => 'user_id']);
+        return $this->hasMany(OrderItem::class, ['order_id' => 'id']);
+    }
+
+    /**
+     * Автоматическое создание уведомлений при смене статуса
+     */
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+
+        if (!$insert && isset($changedAttributes['status_id'])) {
+            $oldStatusId = $changedAttributes['status_id'];
+            $oldStatus = OrderStatus::findOne($oldStatusId);
+            $newStatus = $this->status;
+
+            if ($newStatus) {
+                $title = "Заказ №" . $this->order_number;
+                $oldName = $oldStatus ? $oldStatus->name : 'неизвестен';
+                $message = "Статус заказа изменен с «{$oldName}» на «{$newStatus->name}».";
+                
+                // Типы для стилизации (согласно вашим цветам)
+                $type = 'new'; 
+                if ($newStatus->id == 2) $type = 'pending';
+                if ($newStatus->id == 3) $type = 'completed';
+                if ($newStatus->id == 4) $type = 'cancelled';
+
+                Notification::create($this->user_id, $this->id, $title, $message, $type);
+            }
+        }
     }
 }

@@ -501,5 +501,129 @@ document.addEventListener('DOMContentLoaded', function() {
             showClearCartModal();
         });
     }
+    // Обновленный обработчик увеличения количества
+document.addEventListener('click', function(e) {
+    const target = e.target;
+    
+    // Увеличение количества
+    if (target.classList.contains('increase')) {
+        e.preventDefault();
+        const itemId = target.dataset.itemId;
+        const quantitySpan = document.querySelector('.quantity-value[data-item-id="' + itemId + '"]');
+        const currentQuantity = parseInt(quantitySpan.textContent);
+        const newQuantity = currentQuantity + 1;
+        
+        fetch('<?= Url::to(['/cart/ajax-update']) ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: csrfParam + '=' + csrfToken + '&item_id=' + itemId + '&quantity=' + newQuantity
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateHeaderCounter(data.count);
+                quantitySpan.textContent = newQuantity;
+                
+                // Обновляем сумму строки
+                const row = target.closest('tr');
+                const itemTotal = row.querySelector('.item-total');
+                if (itemTotal && data.itemTotal) {
+                    itemTotal.textContent = data.itemTotal.toLocaleString() + ' ₽';
+                }
+                
+                // Обновляем общую сумму
+                updateCartTotal();
+            } else if (data.error) {
+                // Показываем ошибку
+                showErrorModal(data.error);
+            }
+        })
+        .catch(error => console.error('Ошибка:', error));
+    }
+    
+    // Уменьшение количества
+    if (target.classList.contains('decrease')) {
+        e.preventDefault();
+        const itemId = target.dataset.itemId;
+        const quantitySpan = document.querySelector('.quantity-value[data-item-id="' + itemId + '"]');
+        const currentQuantity = parseInt(quantitySpan.textContent);
+        const newQuantity = currentQuantity - 1;
+        const row = target.closest('tr');
+        
+        if (newQuantity === 0) {
+            showConfirmModal('Вы уверены, что хотите удалить этот товар из корзины?', itemId, row, function() {
+                removeCartItem(itemId, row);
+            });
+        } else {
+            fetch('<?= Url::to(['/cart/ajax-update']) ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: csrfParam + '=' + csrfToken + '&item_id=' + itemId + '&quantity=' + newQuantity
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateHeaderCounter(data.count);
+                    quantitySpan.textContent = newQuantity;
+                    
+                    // Обновляем сумму строки
+                    const itemTotal = row.querySelector('.item-total');
+                    if (itemTotal && data.itemTotal) {
+                        itemTotal.textContent = data.itemTotal.toLocaleString() + ' ₽';
+                    }
+                    
+                    // Обновляем общую сумму
+                    updateCartTotal();
+                } else if (data.error) {
+                    showErrorModal(data.error);
+                }
+            })
+            .catch(error => console.error('Ошибка:', error));
+        }
+    }
+});
+
+// Функция для отображения ошибок
+function showErrorModal(message) {
+    let errorModal = document.getElementById('errorModal');
+    if (!errorModal) {
+        errorModal = document.createElement('div');
+        errorModal.id = 'errorModal';
+        errorModal.className = 'auth-modal';
+        errorModal.innerHTML = `
+            <div class="auth-modal-content">
+                <div class="auth-modal-header">
+                    <h3>Ошибка</h3>
+                    <button class="auth-modal-exit" id="error-modal-exit">×</button>
+                </div>
+                <div class="auth-modal-body">
+                    <p id="error-message"></p>
+                </div>
+                <div class="auth-modal-footer">
+                    <button class="auth-modal-confirm" id="error-modal-ok">OK</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(errorModal);
+        
+        const exitBtn = document.getElementById('error-modal-exit');
+        const okBtn = document.getElementById('error-modal-ok');
+        
+        if (exitBtn) exitBtn.onclick = () => errorModal.style.display = 'none';
+        if (okBtn) okBtn.onclick = () => errorModal.style.display = 'none';
+        
+        window.onclick = function(event) {
+            if (event.target === errorModal) errorModal.style.display = 'none';
+        };
+    }
+    
+    const messageEl = document.getElementById('error-message');
+    if (messageEl) messageEl.textContent = message;
+    errorModal.style.display = 'flex';
+}
 });
 </script>

@@ -16,6 +16,40 @@
     --status-completed: #28a745;
     --status-cancelled: #c34339;
 }
+
+/* Стили виджета уведомлений */
+.notification-badge {
+    height: 18px;
+    font-family: Advent-Bold;
+    background-color: #c34339 !important;
+    color: white;
+    min-width: 18px;
+    font-size: 11px;
+    top: -8px;
+    right: -8px;
+    position: absolute;
+}
+
+.dropdown-notification {
+    background-color: var(--primary-dark);
+    border: 1px solid var(--border-color);
+    color: var(--text-light);
+}
+
+.dropdown-notification .dropdown-item {
+    color: var(--text-light);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.dropdown-notification .dropdown-item:hover {
+    background-color: rgba(54, 168, 227, 0.1);
+}
+
+/* Стили статусов уведомлений */
+.badge-notif-new { background-color: var(--status-new); }
+.badge-notif-pending { background-color: var(--status-pending); color: #000; }
+.badge-notif-completed { background-color: var(--status-completed); }
+.badge-notif-cancelled { background-color: var(--status-cancelled); }
 .order-create,
 .order-empty,
 .order-history,
