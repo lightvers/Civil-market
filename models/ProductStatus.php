@@ -49,9 +49,9 @@ class ProductStatus extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'code' => 'Code',
-            'description' => 'Description',
-            'sort_order' => 'Sort Order',
+            'code' => 'Код',
+            'description' => 'Описание',
+            'sort_order' => 'Порядок сортировки',
         ];
     }
 

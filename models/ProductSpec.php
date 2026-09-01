@@ -49,10 +49,10 @@ class ProductSpec extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'product_id' => 'Product ID',
-            'spec_name' => 'Spec Name',
-            'spec_value' => 'Spec Value',
-            'sort_order' => 'Sort Order',
+            'product_id' => 'ID Продукта',
+            'spec_name' => 'Название характеристики',
+            'spec_value' => 'Значение характеристики',
+            'sort_order' => 'Порядок сортировки',
         ];
     }
 

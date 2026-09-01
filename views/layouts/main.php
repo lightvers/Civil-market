@@ -124,8 +124,8 @@ $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, 
         <a href="<?= Url::to(['/site/index']) ?>" <?= Yii::$app->controller->route == 'site/index' ? 'style="color: #36A8E3"' : '' ?>>Главная</a>
         <a href="<?= Url::to(['/site/categories']) ?>" <?= Yii::$app->controller->route == 'site/categories' ? 'style="color: #36A8E3"' : '' ?>>Категории</a>
         <a href="<?= Url::to(['/site/catalog']) ?>" <?= Yii::$app->controller->route == 'site/catalog' ? 'style="color: #36A8E3"' : '' ?>>Каталог</a>
-        <a href="<?= Url::to(['/site/about']) ?>" <?= Yii::$app->controller->route == 'site/about' ? 'style="color: #36A8E3"' : '' ?>>О нас</a>
         <a href="<?= Url::to(['/site/contact']) ?>" <?= Yii::$app->controller->route == 'site/contact' ? 'style="color: #36A8E3"' : '' ?>>Контакты</a>
+        <a href="<?= Url::to(['/site/about']) ?>" <?= Yii::$app->controller->route == 'site/about' ? 'style="color: #36A8E3"' : '' ?>>О нас</a>
         
         <!-- Пункт меню Профиль с проверкой авторизации -->
         <?php if (Yii::$app->user->isGuest): ?>
@@ -163,10 +163,10 @@ $this->registerMetaTag(['name' => 'viewport', 'content' => 'width=device-width, 
         <?php if (Yii::$app->user->isGuest): ?>
             <!-- Для неавторизованных: иконка ведет на страницу входа -->
             <a href="<?= Url::to(['/site/login']) ?>" style="display: inline-block; text-decoration: none;">
-                <i class="fa-regular fa-circle-user" style="font-size: 24px;" alt="Вход" title="Войти"></i>
+                <i class="fa-regular fa-circle-user" style="font-size: 24px;" alt="Войти" title="Войти"></i>
             </a>
-            <a class="cabinet" href="<?= Url::to(['/site/login']) ?>">Вход</a>
-            <a class="cabinet" href="<?= Url::to(['/site/signup']) ?>" style="margin-left: 10px;">Регистрация</a>
+            <a class="cabinet" href="<?= Url::to(['/site/login']) ?>">Войти</a>
+            <a class="cabinet" href="<?= Url::to(['/site/signup']) ?>" style="margin-left: 10px;">Зарегистрироваться</a>
         <?php else: ?>
             <div style="display: flex; align-items: center; gap: 10px">
                 <!-- Для авторизованных: иконка ведет в профиль -->
@@ -281,6 +281,26 @@ $(document).ready(function() {
     // Обновляем каждые 30 секунд
     setInterval(updateUnreadCount, 30000); 
 });
+
+// Фоновая проверка просроченных заказов (каждые 30 секунд)
+setInterval(function() {
+    fetch('/order/check-all-status', {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.cancelled_count > 0) {
+            console.log(`Отменено ${data.cancelled_count} просроченных заказов`);
+            // Можно показать уведомление
+            if (typeof showNotification === 'function') {
+                showNotification(`Отменено ${data.cancelled_count} просроченных заказов`, 'warning');
+            }
+        }
+    })
+    .catch(error => console.error('Ошибка проверки заказов:', error));
+}, 30000);
 </script>
 
 <?php $this->endBody() ?>

@@ -90,13 +90,13 @@ $this->title = 'Результаты поиска: ' . Html::encode($query);
 }
 
 .alert-info {
-    background: #e3f2fd;
-    border: 1px solid #90caf9;
+
     border-radius: 8px;
     padding: 20px;
     text-align: center;
-    color: #0c5460;
-    margin: 20px 0;
+    color: #ffffff;
+    border: 1px solid #36a8e3;
+    margin: 40px 0;
 }
 
 .alert-info i {

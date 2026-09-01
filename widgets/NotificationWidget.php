@@ -21,7 +21,7 @@ class NotificationWidget extends Widget
         $userId = Yii::$app->user->id;
         $unreadCount = Notification::getUnreadCount($userId);
 
-        // Показываем только непрочитанные уведомления
+        // Показываем только непрочитанные уведомления (не в архиве)
         $recentNotifications = Notification::find()
             ->where(['user_id' => $userId, 'is_read' => 0, 'is_archived' => 0])
             ->orderBy(['created_at' => SORT_DESC])

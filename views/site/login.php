@@ -6,7 +6,7 @@ use yii\widgets\ActiveForm;
 /** @var yii\web\View $this */
 /** @var app\models\LoginForm $model */
 
-$this->title = 'Вход';
+$this->title = 'Войти в аккаунт';
 $this->params['breadcrumbs'][] = $this->title;
 
 // Подключаем Inputmask
@@ -26,7 +26,6 @@ $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5
 
         <?= $form->field($model, 'login')->textInput([
             'autofocus' => true,
-            'placeholder' => '+7 (999) 123-45-67 или email@mail.ru',
             'id' => 'login-input'
         ]) ?>
 
@@ -41,7 +40,7 @@ $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5
 
         <div class="form-actions">
             <?= Html::submitButton('Войти', ['class' => 'btn-login', 'name' => 'login-button']) ?>
-            <?= Html::a('Регистрация', ['signup'], ['class' => 'btn-register']) ?>
+            <?= Html::a('Зарегистрироваться', ['signup'], ['class' => 'btn-register']) ?>
         </div>
 
         <?php ActiveForm::end(); ?>
@@ -49,17 +48,23 @@ $this->registerJsFile('https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5
 </div>
 
 <?php
-// Простая маска, которая не мешает вводу email
 $this->registerJs(<<<JS
+    function initInputMask() {
+        if (typeof $.fn.inputmask !== 'undefined') {
+            $('#login-input').inputmask({
+                mask: '+7 (999) 999-99-99',
+                placeholder: '_',
+                clearMaskOnLostFocus: false,
+                showMaskOnHover: false,
+                autoUnmask: true,
+                keepStatic: true
+            });
+        } else {
+            setTimeout(initInputMask, 100);
+        }
+    }
     $(document).ready(function() {
-        $('#login-input').inputmask({
-            mask: '+7 (999) 999-99-99',
-            placeholder: '_',
-            clearMaskOnLostFocus: false,
-            showMaskOnHover: false,
-            autoUnmask: true,  // Автоматически убирает маску при отправке
-            keepStatic: true    // Позволяет вводить email, игнорируя маску
-        });
+        initInputMask();
     });
 JS);
 ?>

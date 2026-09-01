@@ -53,9 +53,9 @@ class OrderStatus extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'code' => 'Code',
-            'name' => 'Name',
-            'sort_order' => 'Sort Order',
+            'code' => 'Код',
+            'name' => 'Название',
+            'sort_order' => 'Порядок сортировки',
         ];
     }
 

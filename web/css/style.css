@@ -26,6 +26,20 @@ body {
 nav {
     display: flex;
 }
+.nav-admin {
+    gap: 40px;
+    white-space: nowrap;
+    color: #fff;
+    transition: color 0.3s;
+    margin: 0 auto;
+}
+.nav-admin a {
+    text-decoration: none;
+}
+.nav-admin a:hover {
+    color: #36a8e3;
+    text-shadow: 1px 1px 30px #91daff;
+}
 *,
 .product-card1 {
     box-sizing: border-box;
@@ -117,7 +131,7 @@ body.has-fixed-header {
     text-shadow: 1px 1px 20px #57c1ff;
 }
 nav {
-    gap: 20px;
+    gap: 25px;
     margin: 0 auto;
 }
 .header .nav a {
@@ -833,6 +847,7 @@ nav {
     position: sticky;
     top: 100px;
 }
+
 .filters-sidebar h2 {
     font-size: 22.4px;
     margin-bottom: 20px;
@@ -951,6 +966,7 @@ nav {
     font-size: 17.6px;
     grid-column: 1/-1;
     padding: 15px 0;
+    margin-top: -20px;
     border-bottom: 1px solid #36a8e3;
     text-align: center;
     background: rgba(54, 168, 227, 0.05);
@@ -1306,6 +1322,14 @@ nav {
 .cart-table .text-right,
 .order-view-page .text-right {
     text-align: right;
+}
+.cart-table th:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+.cart-table th:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
 }
 .cart-table .text-center,
 .product-page .product-image {
@@ -1686,7 +1710,7 @@ p {
     border-radius: 6px;
 }
 .user-info-alert {
-    max-width: 1000px;
+    max-width: 970px;
     margin: 0 auto 20px;
     background: #001530;
     border-radius: 8px;
@@ -2569,7 +2593,7 @@ input::placeholder {
 .contact-page .features-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    max-width: 1100px;
+    max-width: 970px;
     margin: 0 auto;
     gap: 20px;
 }
@@ -3034,7 +3058,7 @@ input::placeholder {
         width: 85%;
         max-width: 320px;
         height: 100%;
-        background: #1a1a1a;
+        background: #001530;
         z-index: 999;
         padding: 20px;
         overflow-y: auto;
@@ -3070,7 +3094,6 @@ input::placeholder {
         border-radius: 4px;
         cursor: pointer;
         font-size: 14px;
-        margin-bottom: 20px;
         width: 100%;
     }
     
@@ -3448,7 +3471,7 @@ input::placeholder {
         padding: 10px 30px;
     }
     nav {
-        gap: 10px;
+        gap: 15px;
     }
     .products-grid {
         grid-template-columns: repeat(4, 1fr);
@@ -3654,8 +3677,7 @@ input::placeholder {
 @media (max-width: 992px) {
     .filter-toggle-btn {
         display: flex; /* Показываем кнопку открытия */
-        margin-bottom: 20px;
-        margin-top: 20px;
+
     }
     
 
@@ -3701,10 +3723,11 @@ input::placeholder {
 /* Кнопка открытия фильтров */
 .filter-toggle-btn {
     display: none; /* Скрыта на десктопе */
+    margin: 0 auto;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    width: 100%;
+    width: 95%;
     padding: 12px;
     background-color: #36a8e3; /* Основной синий цвет */
     color: #fff;
@@ -4834,9 +4857,17 @@ input::placeholder {
     font-weight: bold;
 }
 
-
+.addminn {
+    display: none;
+}
+@media (max-width: 990px) {
+    .addminn {
+    display: inline-block;
+    }
+}
 
 @media (max-width: 768px) {
+    
     .catalog-search-input {
         font-size: 14px;
         padding: 10px 35px 10px 40px;
@@ -4967,7 +4998,7 @@ input::placeholder {
         text-align: center;
         font-size: large;
         padding: 15px 0;
-        margin-bottom: 20px;
+        margin-bottom: 10px;
     }
     .spec-name {
         flex: 0 0 120px;
@@ -5509,8 +5540,11 @@ input::placeholder {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
         gap: 15px !important;
-        max-width: 400px !important;
+        max-width: 700px !important;
         margin: 0 auto !important;
+    }
+    .user-info-alert {
+        max-width: 750px !important;
     }
     
     /* Часы работы по центру */

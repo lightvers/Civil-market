@@ -2,6 +2,9 @@
 
 use yii\helpers\Url;
 
+// Устанавливаем часовой пояс Екатеринбург (UTC+5)
+date_default_timezone_set('UTC');
+
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
@@ -110,6 +113,37 @@ $config = [
                 'profile/edit' => 'users/edit',
             ],
         ],
+        'as orderChecker' => [
+        'class' => 'yii\base\ActionFilter',
+        'beforeAction' => function ($action) {
+            // Проверяем просроченные заказы (но не чаще раза в 5 минут)
+            $cacheKey = 'last_order_check_time';
+            $lastCheck = Yii::$app->cache->get($cacheKey);
+            
+            if (!$lastCheck || (time() - $lastCheck) > 300) { // 5 минут
+                Yii::$app->cache->set($cacheKey, time());
+                
+                // Отменяем все просроченные заказы
+                $expiredOrders = \app\models\Order::find()
+                    ->where(['status_id' => \app\models\OrderStatus::STATUS_NEW])
+                    ->andWhere(['<=', 'expires_at', gmdate('Y-m-d H:i:s')])
+                    ->all();
+                
+                foreach ($expiredOrders as $order) {
+                    $order->autoCancel();
+                }
+            }
+            
+            return true;
+        },
+    ],
+     'formatter' => [
+        'class' => 'yii\i18n\Formatter',
+        'defaultTimeZone' => 'Asia/Yekaterinburg', // Для отображения времени по Екатеринбургу
+        'dateFormat' => 'php:d.m.Y',
+        'datetimeFormat' => 'php:d.m.Y H:i:s',
+        'timeFormat' => 'php:H:i:s',
+    ],
     ],
     'params' => array_merge($params, [
         'icons' => '@vendor/fortawesome/fontawesome-free/svgs/{family}/{name}.svg',

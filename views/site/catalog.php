@@ -430,9 +430,11 @@ if (target.classList.contains('add-to-cart')) {
 // Скрипт для управления фильтрами на мобильных
 <?php
 $this->registerJs("
+    // ==================== ФИЛЬТРЫ ====================
     const filterSidebar = document.getElementById('filters-sidebar');
     const filterToggle = document.getElementById('filter-toggle');
-    const filterClose = document.getElementById('filter-close');
+    const applyFiltersBtn = document.getElementById('apply-filters-btn');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
     const body = document.body;
 
     let overlay = document.querySelector('.filter-overlay');
@@ -455,8 +457,82 @@ $this->registerJs("
     }
 
     if (filterToggle) filterToggle.onclick = openFilters;
-    if (filterClose) filterClose.onclick = closeFilters;
-    overlay.onclick = closeFilters;
+    if (overlay) overlay.onclick = closeFilters;
+
+    // Сворачивание секций
+    const headers = document.querySelectorAll('.filter-section-header');
+    headers.forEach(header => {
+        header.onclick = function(e) {
+            e.stopPropagation();
+            const section = this.closest('.filter-section');
+            if (section) {
+                section.classList.toggle('collapsed');
+                const icon = this.querySelector('.filter-toggle-icon');
+                if (icon) {
+                    icon.textContent = section.classList.contains('collapsed') ? '▼' : '▲';
+                }
+            }
+        };
+    });
+
+    // Получить выбранные фильтры
+    function getSelectedFilters() {
+        const filters = {};
+        const checkboxes = document.querySelectorAll('.spec-filter:checked');
+        
+        checkboxes.forEach(checkbox => {
+            const specName = checkbox.getAttribute('data-spec');
+            const value = checkbox.value;
+            
+            if (!filters[specName]) {
+                filters[specName] = [];
+            }
+            if (!filters[specName].includes(value)) {
+                filters[specName].push(value);
+            }
+        });
+        
+        return filters;
+    }
+
+    // ПРИМЕНИТЬ ФИЛЬТРЫ
+    if (applyFiltersBtn) {
+        applyFiltersBtn.onclick = function() {
+            const selectedFilters = getSelectedFilters();
+            const currentCategoryId = " . json_encode($selectedCategory) . ";
+            
+            let params = [];
+            
+            if (currentCategoryId) {
+                params.push('category_id=' + currentCategoryId);
+            }
+            
+            for (const [specName, values] of Object.entries(selectedFilters)) {
+                for (const value of values) {
+                    params.push('filters[' + encodeURIComponent(specName) + '][]=' + encodeURIComponent(value));
+                }
+            }
+            
+            let newUrl = window.location.pathname;
+            if (params.length > 0) {
+                newUrl = window.location.pathname + '?' + params.join('&');
+            }
+            
+            window.location.href = newUrl;
+        };
+    }
+
+    // СБРОСИТЬ ФИЛЬТРЫ
+    if (resetFiltersBtn) {
+        resetFiltersBtn.onclick = function() {
+            const currentCategoryId = " . json_encode($selectedCategory) . ";
+            let newUrl = window.location.pathname;
+            if (currentCategoryId) {
+                newUrl = window.location.pathname + '?category_id=' + currentCategoryId;
+            }
+            window.location.href = newUrl;
+        };
+    }
 ");
 ?>
 
@@ -591,22 +667,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 stockInfo.innerHTML = '<i class="fa-solid fa-check" style="color: #4caf50;"></i><span style="color: #4caf50;"> В наличии</span>';
             }
         }
-    }
-    
-    function showNoResults(query) {
-        let noResults = productsGrid.querySelector('.no-results-message');
-        if (!noResults) {
-            noResults = document.createElement('div');
-            noResults.className = 'no-results-message';
-            noResults.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 50px; background: #001530; border-radius: 10px;';
-            productsGrid.appendChild(noResults);
-        }
-        noResults.innerHTML = `
-            <i class="fas fa-search" style="font-size: 48px; color: #36A8E3; margin-bottom: 15px;"></i>
-            <p>По запросу "<strong>${escapeHtml(query)}</strong>" ничего не найдено</p>
-            <button onclick="location.reload()" style="padding: 10px 25px; background: #36A8E3; border: none; border-radius: 5px; color: white; cursor: pointer;">Сбросить поиск</button>
-        `;
-        noResults.style.display = 'block';
     }
     
     function escapeHtml(text) {

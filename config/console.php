@@ -1,5 +1,7 @@
 <?php
 
+date_default_timezone_set('Asia/Yekaterinburg');
+
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
@@ -13,6 +15,11 @@ $config = [
         '@npm'   => '@vendor/npm-asset',
         '@tests' => '@app/tests',
     ],
+    'controllerMap' => [
+    'order-cancel' => [
+        'class' => 'app\commands\OrderCancelController',
+    ],
+],
     'components' => [
         'cache' => [
             'class' => 'yii\caching\FileCache',

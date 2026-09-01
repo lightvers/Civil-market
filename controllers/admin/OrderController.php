@@ -65,6 +65,12 @@ class OrderController extends Controller
     {
         $model = $this->findModel($id);
         
+        // Проверяем, не истек ли срок заказа
+        if ($model->isExpired()) {
+            Yii::$app->session->setFlash('error', 'Нельзя перевести в обработку просроченный заказ. Заказ будет автоматически отменен.');
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
+        
         if ($model->changeStatus(OrderStatus::STATUS_PROCESSING)) {
             Yii::$app->session->setFlash('success', 'Заказ в обработке. Уведомление отправлено пользователю.');
         } else {
@@ -80,6 +86,12 @@ class OrderController extends Controller
     public function actionComplete($id)
     {
         $model = $this->findModel($id);
+        
+        // Проверяем, не истек ли срок заказа
+        if ($model->isExpired()) {
+            Yii::$app->session->setFlash('error', 'Нельзя завершить просроченный заказ. Заказ будет автоматически отменен.');
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
         
         if ($model->changeStatus(OrderStatus::STATUS_COMPLETED)) {
             Yii::$app->session->setFlash('success', 'Заказ завершен. Уведомление отправлено пользователю.');
@@ -147,6 +159,12 @@ class OrderController extends Controller
         
         if ($model->status_id == OrderStatus::STATUS_CANCELLED) {
             Yii::$app->session->setFlash('error', 'Заказ уже отменен');
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
+        
+        // Проверяем, не истек ли срок заказа
+        if ($model->isExpired() && $model->status_id != OrderStatus::STATUS_CANCELLED) {
+            Yii::$app->session->setFlash('error', 'Просроченный заказ будет автоматически отменен системой');
             return $this->redirect(['view', 'id' => $model->id]);
         }
         
@@ -324,30 +342,70 @@ class OrderController extends Controller
         throw new NotFoundHttpException('Запрашиваемая страница не существует.');
     }
 
+    /**
+     * Тестовое уведомление (только для отладки)
+     */
     public function actionTestNotif($id)
+    {
+        $order = $this->findModel($id);
+        
+        // Создаем уведомление напрямую
+        $result = \app\models\Notification::create(
+            $order->user_id,
+            $order->id,
+            'Тест уведомления',
+            'Это тестовое уведомление для заказа №' . $order->order_number,
+            'info'
+        );
+        
+        if ($result) {
+            echo "✅ Уведомление создано! ID: " . $result->id;
+            echo "<br>User ID: " . $result->user_id;
+            echo "<br>Order ID: " . $result->order_id;
+            echo "<br>Title: " . $result->title;
+        } else {
+            echo "❌ Ошибка создания уведомления";
+        }
+        
+        // Проверяем сколько всего уведомлений
+        $count = \app\models\Notification::find()->count();
+        echo "<br><br>Всего уведомлений в базе: " . $count;
+    }
+
+    /**
+     * Ручной запуск отмены просроченных заказов (только для админов)
+     */
+   /**
+ * Ручной запуск отмены просроченных заказов
+ */
+public function actionCancelExpired()
 {
-    $order = $this->findModel($id);
+    $expiredOrders = Order::find()
+        ->where(['status_id' => OrderStatus::STATUS_NEW])
+        ->andWhere(['<=', 'expires_at', date('Y-m-d H:i:s')])
+        ->all();
     
-    // Создаем уведомление напрямую
-    $result = \app\models\Notification::create(
-        $order->user_id,
-        $order->id,
-        'Тест уведомления',
-        'Это тестовое уведомление для заказа №' . $order->order_number,
-        'info'
-    );
+    $cancelledCount = 0;
+    $errors = [];
     
-    if ($result) {
-        echo "✅ Уведомление создано! ID: " . $result->id;
-        echo "<br>User ID: " . $result->user_id;
-        echo "<br>Order ID: " . $result->order_id;
-        echo "<br>Title: " . $result->title;
-    } else {
-        echo "❌ Ошибка создания уведомления";
+    foreach ($expiredOrders as $order) {
+        if ($order->autoCancel()) {
+            $cancelledCount++;
+        } else {
+            $errors[] = $order->order_number;
+        }
     }
     
-    // Проверяем сколько всего уведомлений
-    $count = \app\models\Notification::find()->count();
-    echo "<br><br>Всего уведомлений в базе: " . $count;
+    if ($cancelledCount > 0) {
+        Yii::$app->session->setFlash('success', "Автоматически отменено {$cancelledCount} просроченных заказов.");
+    } else {
+        Yii::$app->session->setFlash('info', "Просроченных заказов не найдено.");
+    }
+    
+    if (!empty($errors)) {
+        Yii::$app->session->setFlash('warning', "Не удалось отменить заказы: " . implode(', ', $errors));
+    }
+    
+    return $this->redirect(['index']);
 }
 }

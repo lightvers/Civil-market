@@ -26,7 +26,7 @@ class SignupForm extends Model
             
             [['first_name', 'last_name'], 'string', 'max' => 100],
             
-            ['password', 'string', 'min' => 6],
+            ['password', 'string', 'min' => 6, 'tooShort' => 'Пароль должен содержать минимум 6 символов.'],
             ['password_repeat', 'compare', 'compareAttribute' => 'password', 'message' => 'Пароли не совпадают'],
         ];
     }
@@ -44,25 +44,25 @@ class SignupForm extends Model
     }
 
     public function signup()
-    {
-        if (!$this->validate()) {
-            return null;
-        }
-        
-        $user = new Users();
-        $user->scenario = 'signup';
-        $user->phone = $this->phone;
-        $user->email = $this->email ?: null;
-        $user->first_name = $this->first_name;
-        $user->last_name = $this->last_name;
-        $user->password = $this->password;
-        $user->role = 'user';
-        
-        if ($user->save()) {
-            return $user;
-        }
-        
-        Yii::error('Ошибка при сохранении пользователя: ' . print_r($user->errors, true));
+{
+    if (!$this->validate()) {
         return null;
     }
+    
+    $user = new Users();
+    // Удалите эту строку: $user->scenario = 'signup';
+    $user->phone = $this->phone;
+    $user->email = $this->email ?: null;
+    $user->first_name = $this->first_name;
+    $user->last_name = $this->last_name;
+    $user->password = $this->password;
+    $user->role = 'user';
+    
+    if ($user->save()) {
+        return $user;
+    }
+    
+    Yii::error('Ошибка при сохранении пользователя: ' . print_r($user->errors, true));
+    return null;
+}
 }

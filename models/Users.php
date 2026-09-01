@@ -37,26 +37,33 @@ class Users extends ActiveRecord implements IdentityInterface
     public function rules()
     {
         return [
-            [['phone', 'first_name', 'last_name'], 'required', 'on' => 'signup'],
-            [['phone', 'first_name', 'last_name'], 'required', 'on' => 'create'],
-            [['phone', 'email', 'first_name', 'last_name'], 'required', 'on' => 'update'],
-            
+            // Основные обязательные поля
             [['phone'], 'required'],
+            
+            // Телефон
             [['phone'], 'string', 'max' => 20],
             [['phone'], 'unique', 'message' => 'Этот телефон уже зарегистрирован'],
             
+            // Email
             [['email'], 'email'],
-            [['email'], 'unique', 'required', 'skipOnEmpty' => true, 'message' => 'Этот email уже занят'],
+            [['email'], 'unique', 'message' => 'Этот email уже занят'],
+            [['email'], 'default', 'value' => null],
             
-            [['first_name', 'last_name', 'required'], 'string', 'max' => 50],
+            // Имя и фамилия
+            [['first_name', 'last_name'], 'string', 'max' => 50],
+            
+            // Роль
             [['role'], 'string', 'max' => 50],
             [['role'], 'default', 'value' => 'user'],
             
-            [['password'], 'required', 'on' => ['signup', 'create']],
+            // Пароль (требуется при создании)
             [['password'], 'string', 'min' => 6],
+            [['password'], 'required', 'on' => 'create'],
             
-            [['password_repeat'], 'compare', 'compareAttribute' => 'password', 'on' => ['signup', 'create', 'update']],
+            // Подтверждение пароля
+            [['password_repeat'], 'compare', 'compareAttribute' => 'password', 'message' => 'Пароли не совпадают'],
             
+            // Дата создания
             [['created_at'], 'safe'],
         ];
     }

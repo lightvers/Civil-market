@@ -73,26 +73,23 @@ class NotificationController extends Controller
     /**
      * Отметить все как прочитанные
      */
-    /**
- * Отметить все как прочитанные
- */
-public function actionMarkAllAsRead()
-{
-    $userId = Yii::$app->user->id;
-    
-    // Обновляем все уведомления пользователя
-    Notification::updateAll(['is_read' => 1], ['user_id' => $userId]);
-    
-    // Если AJAX запрос - возвращаем JSON
-    if (Yii::$app->request->isAjax) {
-        Yii::$app->response->format = Response::FORMAT_JSON;
-        return ['success' => true];
+    public function actionMarkAllAsRead()
+    {
+        $userId = Yii::$app->user->id;
+        
+        // Обновляем все уведомления пользователя
+        Notification::updateAll(['is_read' => 1], ['user_id' => $userId, 'is_archived' => 0]);
+        
+        // Если AJAX запрос - возвращаем JSON
+        if (Yii::$app->request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return ['success' => true];
+        }
+        
+        // Если обычный GET запрос со страницы - редирект обратно
+        $tab = Yii::$app->request->get('tab', 'active');
+        return $this->redirect(['index', 'tab' => $tab]);
     }
-    
-    // Если обычный GET запрос со страницы - редирект обратно
-    $tab = Yii::$app->request->get('tab', 'active');
-    return $this->redirect(['index', 'tab' => $tab]);
-}
 
     /**
      * Просмотр уведомления
